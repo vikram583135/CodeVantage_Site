@@ -136,4 +136,4 @@ function ActiveProjects({ admin = false, revision = 0, onInvoiceCreated, onDocum
 }
 
 export function ClientActiveProjects() { return <ActiveProjects />; }
-export function AdminActiveProjects({ revision, onInvoiceCreated, onDocumentCreated }) { return <ActiveProjects admin revision={revision} onInvoiceCreated={onInvoiceCreated} />; }
+export function AdminActiveProjects({ revision, onInvoiceCreated, onDocumentCreated }) { return <ActiveProjects admin revision={revision} onInvoiceCreated={onInvoiceCreated} onDocumentCreated={onDocumentCreated} />; }
