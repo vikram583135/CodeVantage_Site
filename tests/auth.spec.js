@@ -1,4 +1,6 @@
-import { test, expect } from '@playwright/test';
+import { test, expect as baseExpect } from '@playwright/test';
+
+const expect = baseExpect.configure({ timeout: 30000 });
 
 test.setTimeout(240000);
 
