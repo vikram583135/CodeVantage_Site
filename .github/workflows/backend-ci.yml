@@ -1,7 +1,7 @@
 name: Platform CI
 on:
   push:
-    branches: ["feature/backend-foundation", "master"]
+    branches: ["feature/backend-foundation", "feature/nano-learning", "master"]
     paths: ["backend/**", "src/**", "tests/**", "vite.config.js", "package*.json", "deploy/**", "compose.production.yml", ".dockerignore", ".github/workflows/backend-ci.yml"]
   pull_request:
     paths: ["backend/**", "src/**", "tests/**", "vite.config.js", "package*.json", "deploy/**", "compose.production.yml", ".dockerignore", ".github/workflows/backend-ci.yml"]

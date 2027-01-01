@@ -58,11 +58,12 @@ public class SecurityConfig {
             .exceptionHandling(errors -> errors.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/health", "/api/health/readiness", "/api/health/liveness", "/api/auth/csrf").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/health", "/api/health/readiness", "/api/health/liveness", "/api/auth/csrf", "/api/academy/tracks", "/api/academy/tracks/*").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/request-verification", "/api/auth/verify-email").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/pro/**").hasRole("PRO")
+                .requestMatchers("/api/nano/**").hasRole("NANO")
                 .anyRequest().denyAll())
             .logout(logout -> logout.logoutUrl("/api/auth/logout")
                 .invalidateHttpSession(true).deleteCookies("JSESSIONID")

@@ -13,7 +13,8 @@ Prioritize the working Pro portal before expanding the Nano learning platform.
 | Area | Decision |
 |---|---|
 | Repository | `vikram583135/CodeVantage_Site` |
-| Development branch | `feature/backend-foundation` |
+| Verified Pro branch | `feature/backend-foundation` |
+| Nano development branch | `feature/nano-learning` |
 | Production/default branch | `master` — unchanged; do not merge until release gates pass |
 | Frontend | React 19, Vite, Tailwind CSS |
 | Backend | Java 25, Spring Boot 3.5, Maven |
@@ -77,8 +78,12 @@ Internal bookkeeping only: no live payment gateway, money transfer, automatic pa
 
 Pro definition of done: real registration → request → admin acceptance → project → milestone tracking → billing → contracts/deliverables → communications, with access control and production gates verified.
 
-## After Pro — Nano learning platform
-- [ ] Database-backed track/module/lesson catalogue, resource vault and student enrollment.
+## Nano learning platform — active development branch
+- [ ] Nano chunk 1: database-backed tracks, ordered modules, text lessons, admin draft/publish workflow, public catalog and student enrollment (implementation in progress, CI pending).
+- [ ] Nano chunk 2: real learning progress, completion records and student dashboard.
+- [ ] Nano chunk 3: assessments, quizzes and grading.
+- [ ] Nano chunk 4: verifiable certificates.
+- [ ] Nano chunk 5: resource vault, content lifecycle management and optional internship workflow.
 - [ ] Progress, quizzes, assessments, grading and completion history.
 - [ ] Verifiable certificates and internship applications if retained in scope.
 - [ ] Admin content management, moderation and learning operations.
@@ -101,4 +106,4 @@ Pro definition of done: real registration → request → admin acceptance → p
 
 **Pro implementation checkpoint:** [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53131234464) — 18 backend tests, 2 Chromium scenarios, React production build, Compose validation and both Docker image builds. Master and production are unchanged. [AWS and self-deployment instructions](PRODUCTION_RELEASE.md). Real staging, provider configuration and release gates remain the owner's responsibility.
 
-**Immediate next action:** begin Nano learning catalog and enrollment on `feature/nano-learning`, preserving this verified Pro branch for independent deployment.
+**Immediate next action:** verify Nano catalog and enrollment on `feature/nano-learning`. The Pro branch remains frozen for independent staging deployment.

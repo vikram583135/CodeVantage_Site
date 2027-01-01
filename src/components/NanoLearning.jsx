@@ -1,0 +1,105 @@
+import React,{useEffect,useState} from 'react';
+import {Link,useNavigate} from 'react-router-dom';
+import {apiRequest,authMutation} from '../api/auth';
+import {useAuth} from '../context/AuthContext';
+
+const input='block w-full bg-gray-800 border border-gray-700 p-3 rounded-xl mt-1';
+const nice=level=>level.charAt(0)+level.slice(1).toLowerCase();
+function useCatalog(path){
+  const [page,setPage]=useState(0),[revision,setRevision]=useState(0),[data,setData]=useState(null),[error,setError]=useState('');
+  useEffect(()=>{let active=true;setData(null);setError('');apiRequest(path+'?page='+page+'&size=10').then(r=>{if(active)setData(r);}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[path,page,revision]);
+  return {page,setPage,data,error,reload:()=>setRevision(v=>v+1),first:()=>{setPage(0);setRevision(v=>v+1);}};
+}
+function Pages({state}){
+  return state.data&&<div className="flex justify-between items-center text-sm mt-5"><button disabled={state.page===0} onClick={()=>state.setPage(p=>p-1)} className="disabled:opacity-40">Previous</button><span>Page {state.page+1} of {Math.max(1,state.data.totalPages)}</span><button disabled={state.page+1>=state.data.totalPages} onClick={()=>state.setPage(p=>p+1)} className="disabled:opacity-40">Next</button></div>;
+}
+function TrackHeader({track}){
+  return <><div className="flex justify-between flex-wrap gap-2"><h3 className="text-xl font-bold">{track.title}</h3><span className="px-3 py-1 rounded-full bg-purple-950/60 text-purple-300 text-xs">{nice(track.level)}</span></div><p className="text-cyan-300 text-sm mt-1">{track.category}</p><p className="text-gray-300 mt-3 whitespace-pre-wrap break-words">{track.description}</p><p className="text-xs text-gray-400 mt-2">{track.modules.length} modules · {track.modules.reduce((sum,m)=>sum+m.lessons.length,0)} lessons</p></>
+}
+function Outline({track,renderLesson}){
+  return <div className="mt-4 space-y-3">{track.modules.map(m=><div key={m.id} className="p-3 rounded-xl bg-gray-800/50"><h4 className="font-semibold">{m.position}. {m.title}</h4>{m.description&&<p className="text-xs text-gray-400 mt-1">{m.description}</p>}<ul className="mt-2 space-y-1 text-sm">{m.lessons.map(l=><li key={l.id}>{renderLesson?renderLesson(l):<span className="text-gray-300">{l.position}. {l.title}</span>}</li>)}</ul></div>)}</div>
+}
+function PublicCard({track}){
+  const {user,loading,openAuthModal}=useAuth();const navigate=useNavigate();
+  const [busy,setBusy]=useState(false),[error,setError]=useState('');
+  const enroll=async()=>{
+    if(!user){openAuthModal('login');return;}
+    if(user.role!=='nano'||busy)return;
+    setBusy(true);setError('');
+    try{await authMutation('/api/nano/learning/tracks/'+track.id+'/enroll');navigate('/student-hub');}
+    catch(e){setError(e.message);}finally{setBusy(false);}
+  };
+  return <article data-testid="learning-track" className="p-6 bg-gray-900 border border-gray-800 rounded-2xl"><TrackHeader track={track}/><Outline track={track}/>{error&&<p role="alert" className="text-rose-300 mt-2">{error}</p>}
+    {(!user||user.role==='nano')&&<button onClick={enroll} disabled={loading||busy} className="mt-5 px-5 py-3 bg-purple-600 rounded-xl font-semibold">{user?'Enroll in Track':'Sign in to Enroll'}</button>}
+    {user&&user.role!=='nano'&&<p className="text-sm text-gray-400 mt-4">Enrollment is available to Nano student accounts.</p>}
+  </article>;
+}
+export function AcademyCatalog(){
+  const state=useCatalog('/api/academy/tracks');
+  return <section className="container mx-auto px-6 py-12">
+    <header className="text-center mb-10"><span className="text-purple-300 text-sm font-semibold">Nano Academy</span><h1 className="text-4xl md:text-5xl font-bold mt-3">Learn by Building</h1><p className="text-gray-400 max-w-2xl mx-auto mt-4">Explore published learning tracks, enroll and access structured modules and lessons.</p></header>
+    {state.error&&<p role="alert" className="text-rose-300">{state.error}</p>}
+    {!state.data&&!state.error&&<p role="status">Loading learning tracks…</p>}
+    {state.data&&state.data.content.length===0&&<p className="text-gray-400 text-center p-8">No learning tracks have been published yet.</p>}
+    {state.data&&<div className="grid md:grid-cols-2 gap-5">{state.data.content.map(track=><PublicCard key={track.id} track={track}/>)}</div>}
+    <Pages state={state}/>
+  </section>;
+}
+export function StudentLearning(){
+  const state=useCatalog('/api/nano/learning/tracks');const [lesson,setLesson]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+  const open=async id=>{setBusy(true);setError('');setLesson(null);try{setLesson(await apiRequest('/api/nano/learning/lessons/'+id));}catch(e){setError(e.message);}finally{setBusy(false);}};
+  return <section className="mb-8"><div className="flex items-center justify-between flex-wrap gap-3 mb-4"><h2 className="text-2xl font-bold">My learning tracks</h2><Link to="/academy" className="text-cyan-300">Browse academy</Link></div>
+      {state.error&&<p role="alert" className="text-rose-300">{state.error}</p>}
+      {!state.data&&!state.error&&<p role="status">Loading enrollments…</p>}
+      {state.data&&state.data.content.length===0&&<p className="text-gray-400">You haven't enrolled in any tracks yet.</p>}
+      {state.data&&<div className="grid md:grid-cols-2 gap-5">{state.data.content.map(track=><article data-testid="enrolled-track" key={track.id} className="p-6 bg-gray-900 border border-gray-800 rounded-2xl"><TrackHeader track={track}/><Outline track={track} renderLesson={l=><button className="text-cyan-300 underline text-left" onClick={()=>open(l.id)}>{l.title}</button>}/></article>)}</div>}
+      <Pages state={state}/>
+      {busy&&<p role="status" className="my-4">Loading lesson…</p>}
+      {error&&<p role="alert" className="text-rose-300 my-4">{error}</p>}
+      {lesson&&<article data-testid="lesson-content" className="p-6 mt-6 rounded-2xl bg-gray-900 border border-purple-700"><h2 className="text-2xl font-bold">{lesson.title}</h2><p className="text-gray-200 leading-relaxed whitespace-pre-wrap break-words mt-4">{lesson.body}</p><button onClick={()=>setLesson(null)} className="text-cyan-300 mt-4">Close lesson</button></article>}
+  </section>;
+}
+function NewTrack({reload}){
+  const [title,setTitle]=useState(''),[description,setDescription]=useState(''),[category,setCategory]=useState(''),[level,setLevel]=useState('BEGINNER'),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+  const submit=async e=>{e.preventDefault();if(busy)return;setBusy(true);setError('');try{await authMutation('/api/admin/learning/tracks',{title,description,category,level});setTitle('');setDescription('');setCategory('');reload();}catch(e){setError(e.message);}finally{setBusy(false);}};
+  return <form onSubmit={submit} className="p-6 bg-gray-900 rounded-2xl border border-purple-500/30 space-y-3"><h3 className="text-xl font-bold">Create learning track</h3>
+    <label className="block">Track title<input required maxLength={160} className={input} value={title} onChange={e=>setTitle(e.target.value)}/></label>
+    <label className="block">Track description<textarea required maxLength={2000} className={input} value={description} onChange={e=>setDescription(e.target.value)}/></label>
+    <label className="block">Track category<input required maxLength={80} className={input} value={category} onChange={e=>setCategory(e.target.value)}/></label>
+    <label className="block">Track level<select className={input} value={level} onChange={e=>setLevel(e.target.value)}>{['BEGINNER','INTERMEDIATE','ADVANCED'].map(v=><option key={v} value={v}>{nice(v)}</option>)}</select></label>
+    {error&&<p role="alert" className="text-rose-300">{error}</p>}<button type="submit" disabled={busy} className="px-5 py-2 rounded-lg bg-purple-600">Create Draft Track</button>
+  </form>;
+}
+function AddModule({track,reload}){
+  const [title,setTitle]=useState(''),[description,setDescription]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+  const save=async e=>{e.preventDefault();if(busy)return;setBusy(true);setError('');try{await authMutation('/api/admin/learning/tracks/'+track.id+'/modules',{title,description});reload();}catch(e){setError(e.message);}finally{setBusy(false);}};
+  return <form onSubmit={save} className="space-y-2 mt-4 border-t border-gray-700 pt-4"><h4 className="font-semibold">Add module</h4>
+    <label className="block">Module title<input required maxLength={160} value={title} onChange={e=>setTitle(e.target.value)} className={input}/></label>
+    <label className="block">Module description<textarea maxLength={1000} value={description} onChange={e=>setDescription(e.target.value)} className={input}/></label>
+    {error&&<p role="alert" className="text-rose-300">{error}</p>}<button type="submit" disabled={busy} className="bg-purple-700 px-4 py-2 rounded-lg">Add Module</button></form>;
+}
+function AddLesson({track,module,reload}){
+  const [title,setTitle]=useState(''),[body,setBody]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+  const save=async e=>{e.preventDefault();if(busy)return;setBusy(true);setError('');try{await authMutation('/api/admin/learning/tracks/'+track.id+'/modules/'+module.id+'/lessons',{title,body});reload();}catch(e){setError(e.message);}finally{setBusy(false);}};
+  return <form onSubmit={save} className="space-y-2 mt-3"><h5 className="text-sm font-semibold">Add lesson</h5>
+    <label className="block text-sm">Lesson title<input required maxLength={160} value={title} onChange={e=>setTitle(e.target.value)} className={input}/></label>
+    <label className="block text-sm">Lesson content<textarea required maxLength={20000} rows={5} value={body} onChange={e=>setBody(e.target.value)} className={input}/></label>
+    {error&&<p role="alert" className="text-rose-300">{error}</p>}<button type="submit" disabled={busy} className="bg-purple-700 px-4 py-2 rounded-lg">Add Lesson</button></form>;
+}
+function AdminTrack({track,reload}){
+  const [error,setError]=useState(''),[busy,setBusy]=useState(false),[preview,setPreview]=useState(null);
+  const publish=async()=>{if(busy)return;setBusy(true);setError('');try{await authMutation('/api/admin/learning/tracks/'+track.id+'/publish');reload();}catch(e){setError(e.message);}finally{setBusy(false);}};
+  const inspect=async id=>{try{setPreview(await apiRequest('/api/admin/learning/lessons/'+id));}catch(e){setError(e.message);}};
+  return <article data-testid="admin-learning-track" className="rounded-2xl p-6 bg-gray-900 border border-gray-800"><TrackHeader track={track}/><p className="text-xs text-cyan-300 mt-3">{track.published?'Published':'Draft'}</p>
+    <div className="space-y-4 mt-4">{track.modules.map(m=><div key={m.id} className="bg-gray-800/40 rounded-xl p-4"><h4 className="font-semibold">{m.title}</h4><ul>{m.lessons.map(l=><li key={l.id}><button className="text-cyan-300 underline text-sm" onClick={()=>inspect(l.id)}>{l.title}</button></li>)}</ul>{!track.published&&<AddLesson track={track} module={m} reload={reload}/>}</div>)}</div>
+    {preview&&<div className="mt-4 p-4 rounded-xl bg-gray-800"><h4 className="font-semibold">{preview.title}</h4><p className="whitespace-pre-wrap break-words text-sm">{preview.body}</p><button onClick={()=>setPreview(null)} className="text-cyan-300">Close preview</button></div>}
+    {!track.published&&<><AddModule track={track} reload={reload}/><button disabled={busy||track.modules.length===0||track.modules.some(m=>m.lessons.length===0)} onClick={publish} className="mt-4 px-4 py-2 rounded-lg bg-emerald-700 disabled:opacity-50">Publish Track</button><p className="text-xs text-gray-400 mt-1">Published content is immutable in this version.</p></>}
+    {error&&<p role="alert" className="text-rose-300 mt-3">{error}</p>}
+  </article>;
+}
+export function AdminLearning(){
+  const state=useCatalog('/api/admin/learning/tracks');
+  return <section className="my-10"><h2 className="text-2xl font-bold mb-4">Nano learning management</h2><NewTrack reload={state.first}/>
+  {state.error&&<p role="alert" className="text-rose-300 mt-3">{state.error}</p>}
+  {state.data&&<div className="grid lg:grid-cols-2 gap-5 mt-5">{state.data.content.map(t=><AdminTrack key={t.id} track={t} reload={state.reload}/>)}</div>}<Pages state={state}/></section>;
+}

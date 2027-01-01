@@ -155,3 +155,49 @@ test('Pro signup, project submission, admin review, and role boundary', async ({
   await page.goto('http://127.0.0.1:5173/student-hub');
   await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible();
 });
+
+test('Admin publishes a track and a Nano student enrolls and reads the lesson',async({browser,page})=>{
+  const title='Browser Java Track '+Date.now();
+  const admin=await browser.newPage({reducedMotion:'reduce'});
+  try{
+    await admin.goto('http://127.0.0.1:5173/');
+    await admin.getByRole('button',{name:'Sign In',exact:true}).first().click();
+    await admin.getByLabel('Email Address').fill('ci-admin@example.test');
+    await admin.getByLabel('Password',{exact:true}).fill('ci-admin-integration-password');
+    await admin.locator('form').getByRole('button',{name:'Sign In',exact:true}).click();
+    await expect(admin).toHaveURL(/admin$/);
+    await admin.getByLabel('Track title').fill(title);
+    await admin.getByLabel('Track description').fill('A real course created for verification.');
+    await admin.getByLabel('Track category').fill('Backend Engineering');
+    await admin.getByRole('button',{name:'Create Draft Track'}).click();
+    const card=admin.getByTestId('admin-learning-track').filter({hasText:title});
+    await expect(card).toContainText('Draft');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.goto('http://127.0.0.1:5173/academy');
+    await expect(page.getByTestId('learning-track').filter({hasText:title})).toHaveCount(0);
+    await card.getByLabel('Module title').fill('Introduction to Java');
+    await card.getByRole('button',{name:'Add Module'}).click();
+    await card.getByLabel('Lesson title').fill('Java virtual machines');
+    await card.getByLabel('Lesson content').fill('The JVM executes Java bytecode.');
+    await card.getByRole('button',{name:'Add Lesson'}).click();
+    await card.getByRole('button',{name:'Publish Track'}).click();
+    await expect(card).toContainText('Published');
+    await page.reload();
+    const publicTrack=page.getByTestId('learning-track').filter({hasText:title});
+    await expect(publicTrack).toBeVisible();
+    await expect(publicTrack).not.toContainText('The JVM executes Java bytecode.');
+    await page.getByRole('button',{name:'Get Started',exact:true}).first().click();
+    await page.getByLabel('Full Name').fill('Nano Learner');
+    await page.getByLabel('Email Address').fill('nano-learning-'+Date.now()+'@example.test');
+    await page.getByLabel('Password',{exact:true}).fill('browser-test-password');
+    await page.getByRole('button',{name:'Join Nano Student Tier'}).click();
+    await expect(page).toHaveURL(/student-hub$/);
+    await page.goto('http://127.0.0.1:5173/academy');
+    await publicTrack.getByRole('button',{name:'Enroll in Track'}).click();
+    await expect(page).toHaveURL(/student-hub$/);
+    const enrolled=page.getByTestId('enrolled-track').filter({hasText:title});
+    await expect(enrolled).toBeVisible();
+    await enrolled.getByRole('button',{name:'Java virtual machines'}).click();
+    await expect(page.getByTestId('lesson-content')).toContainText('The JVM executes Java bytecode.');
+  }finally{await admin.close();}
+});

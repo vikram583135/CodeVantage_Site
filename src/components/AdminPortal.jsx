@@ -6,6 +6,7 @@ import { AdminActiveProjects } from './ActiveProjects';
 import { AdminInvoices } from './Billing';
 import { AdminDocuments } from './ProjectDocuments';
 import { Notifications } from './ProjectCommunication';
+import { AdminLearning } from './NanoLearning';
 
 function Accounts() {
   const [page, setPage] = useState(0);
@@ -47,6 +48,7 @@ function Accounts() {
     <AdminActiveProjects revision={projectRevision} onInvoiceCreated={() => setInvoiceRevision(n => n + 1)} onDocumentCreated={() => setDocumentRevision(n => n + 1)} />
     <AdminInvoices revision={invoiceRevision} />
     <AdminDocuments revision={documentRevision} />
+    <AdminLearning />
   </section>;
 }
 

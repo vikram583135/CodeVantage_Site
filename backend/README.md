@@ -110,6 +110,22 @@ The production profile requires verified email, secure session cookies, SMTP and
 - Local development has mail verification and scanner disabled by default. CI tests exercise the lifecycle with a mocked mail sender.
 - Production config and Docker Compose template are in the repository; see [production checklist](../docs/PRODUCTION_RELEASE.md).
 
+## Nano learning catalog and enrollment
+
+The Nano branch replaces demo academy tracks with real database-backed content. Admin creates a draft track, adds ordered modules and text lessons, and publishes only when every module has a lesson. Published content is immutable in this initial version.
+
+- GET /api/academy/tracks and /api/academy/tracks/{id}: published metadata and lesson outlines, no private lesson bodies.
+- GET/POST /api/admin/learning/tracks: admin catalog and draft creation (title, description, category, level).
+- POST /api/admin/learning/tracks/{id}/modules: title, optional description.
+- POST /api/admin/learning/tracks/{id}/modules/{moduleId}/lessons: title and text body.
+- POST /api/admin/learning/tracks/{id}/publish: publish validated curriculum.
+- GET /api/admin/learning/lessons/{id}: admin lesson preview.
+- POST /api/nano/learning/tracks/{id}/enroll: idempotent enrollment in a published course.
+- GET /api/nano/learning/tracks: student's own enrolled tracks.
+- GET /api/nano/learning/lessons/{id}: only a student enrolled in the lesson's published track can read its body.
+
+Progress, quizzes, certificate generation, curated resources and internships are upcoming Nano chunks. No paid-course transactions in this release.
+
 ## Production gates
 
 The code is not yet a production release. Configure a real staging host, HTTPS/domain, approved SMTP credentials, scanner, backups, monitoring, privacy and accounting requirements. Verify actual email delivery, malware scanning, Docker deployment, restoration and full user flows in staging. Never use real customer credentials or files until approved release gates are satisfied.
