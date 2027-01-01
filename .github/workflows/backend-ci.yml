@@ -1,10 +1,10 @@
-name: Backend CI
+name: Platform CI
 on:
   push:
     branches: ["feature/backend-foundation", "master"]
-    paths: ["backend/**", ".github/workflows/backend-ci.yml"]
+    paths: ["backend/**", "src/**", "tests/**", "vite.config.js", "package*.json", ".github/workflows/backend-ci.yml"]
   pull_request:
-    paths: ["backend/**", ".github/workflows/backend-ci.yml"]
+    paths: ["backend/**", "src/**", "tests/**", "vite.config.js", "package*.json", ".github/workflows/backend-ci.yml"]
 concurrency:
   group: backend-ci-${{ github.ref }}
   cancel-in-progress: true
@@ -36,3 +36,25 @@ jobs:
           cache-dependency-path: backend/pom.xml
       - run: mvn -B verify
         working-directory: backend
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Start Java backend and Vite
+        run: |
+          java -jar backend/target/backend-0.1.0-SNAPSHOT.jar > /tmp/codewintage-backend.log 2>&1 &
+          npm run dev -- --host 127.0.0.1 > /tmp/codewintage-vite.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:5173/api/health | grep -q UP; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/codewintage-backend.log /tmp/codewintage-vite.log
+          exit 1
+      - run: npx playwright test tests/auth.spec.js --workers=1 --reporter=line
+      - name: Print server logs on failure
+        if: failure()
+        run: cat /tmp/codewintage-backend.log /tmp/codewintage-vite.log || true
