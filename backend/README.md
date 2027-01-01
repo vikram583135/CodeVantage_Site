@@ -81,6 +81,18 @@ This is an internal INR billing record, not a statutory tax invoice or online pa
 
 Status is derived from issued flag, remaining balance, paid amount and due date (DRAFT, ISSUED, PARTIAL, PAID, OVERDUE). Payment recording is transactional with a database lock. Refunds, corrections, actual payment collection, tax invoices and reconciliation are future scope.
 
+## Project documents and deliverables
+
+Admin publishes PDF, PNG or JPEG files (5 MB maximum) to active projects; matching content signature and extension are required. Bytes live in PostgreSQL, separate from metadata; downloads use authenticated attachment responses (never public URLs). Immutable revisions retain SHA-256 checksums. The latest revision can be acknowledged once by its client with optional feedback; acknowledgement is receipt only, not a legal signature.
+
+- POST /api/admin/projects/{id}/documents: multipart title, kind (CONTRACT or DELIVERABLE), file.
+- POST /api/admin/documents/{seriesId}/revisions: multipart file.
+- GET /api/admin/documents and GET /api/pro/documents: authorized paginated document series with revision metadata.
+- GET /api/admin/documents/{versionId}/download and /api/pro/documents/{versionId}/download: authorized file bytes.
+- POST /api/pro/documents/{versionId}/acknowledge: optional feedback, latest revision only.
+
+File-signature checks are not malware scanning. Production must add malware scanning/quarantine, retention/quota and private storage/backup controls before accepting real customer files.
+
 ## Production gates
 
-The frontend uses real session authentication. For local development run npm ci and npm run dev from the repository root while the backend is running. Vite proxies /api to port 8080. In production, use a same-origin HTTPS reverse proxy. Student learning progress, contracts and actual online payment processing are not implemented yet. The Pro portal supports requests, project milestones, invoice drafts, issuance and manually recorded payments. Enable COOKIE_SECURE=true under HTTPS, configure reverse proxy, protect credentials, add rate limiting, account verification and password recovery, and complete security and deployment testing before merging for a production release.
+The frontend uses real session authentication. For local development run npm ci and npm run dev from the repository root while the backend is running. Vite proxies /api to port 8080. In production, use a same-origin HTTPS reverse proxy. Student learning progress and actual online payment processing are not implemented yet. The Pro portal supports requests, milestones, invoice bookkeeping, private contracts and deliverables. Enable COOKIE_SECURE=true under HTTPS, configure reverse proxy, protect credentials, add rate limiting, account verification and password recovery, and complete security and deployment testing before merging for a production release.
