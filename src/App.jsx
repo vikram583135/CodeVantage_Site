@@ -18,6 +18,7 @@ import Academy from './components/Academy';
 import Reviews from './components/Reviews';
 import StudentHub from './components/StudentHub';
 import ClientPortal from './components/ClientPortal';
+import AdminPortal from './components/AdminPortal';
 import { AuthProvider } from './context/AuthContext';
 
 const ScrollToTop = () => {
@@ -43,7 +44,8 @@ const DynamicTitle = () => {
       '/academy': 'Nano Academy & IT Tracks - codeWINtage',
       '/reviews': 'Public Ratings & Reviews - codeWINtage',
       '/student-hub': 'Student Hub (Nano Tier) - codeWINtage',
-      '/client-portal': 'Client Portal (Pro Tier) - codeWINtage'
+      '/client-portal': 'Client Portal (Pro Tier) - codeWINtage',
+      '/admin': 'Admin Portal - codeWINtage'
     };
     document.title = titles[location.pathname] || 'codeWINtage';
   }, [location]);
@@ -128,6 +130,8 @@ function App() {
                 <ClientPortal />
               </PageLayout>
             } />
+
+            <Route path="/admin" element={<PageLayout><AdminPortal /></PageLayout>} />
 
             <Route path="/contact" element={
               <PageLayout>
