@@ -14,12 +14,14 @@ import org.springframework.web.bind.annotation.*;
 public class AdminProjectRequestsController {
     private final ProjectRequestService requests;
     private final AccountRepository accounts;
-    public AdminProjectRequestsController(ProjectRequestService requests, AccountRepository accounts) {
+    private final ActiveProjectRepository projects;
+    public AdminProjectRequestsController(ProjectRequestService requests, AccountRepository accounts, ActiveProjectRepository projects) {
         this.requests = requests;
         this.accounts = accounts;
+        this.projects = projects;
     }
 
-    public record AdminRequestView(ProjectRequestView request, AccountView owner) {}
+    public record AdminRequestView(ProjectRequestView request, AccountView owner, UUID projectId) {}
 
     public record ReviewRequest(@NotNull RequestStatus status, @Size(max=1000) String reviewNotes) {}
 
@@ -29,7 +31,9 @@ public class AdminProjectRequestsController {
         var result = requests.listAll(page, size);
         var owners = accounts.findAllById(result.getContent().stream().map(ProjectRequestView::ownerId).toList())
             .stream().collect(Collectors.toMap(Account::getId, Function.identity()));
-        return result.map(request -> new AdminRequestView(request, AccountView.from(owners.get(request.ownerId()))));
+        var started = projects.findByRequestIdIn(result.getContent().stream().map(ProjectRequestView::id).toList())
+            .stream().collect(Collectors.toMap(ActiveProject::getRequestId, ActiveProject::getId));
+        return result.map(request -> new AdminRequestView(request, AccountView.from(owners.get(request.ownerId())), started.get(request.id())));
     }
 
     @PostMapping("/{id}/review")
