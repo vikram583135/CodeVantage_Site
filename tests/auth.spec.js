@@ -201,6 +201,7 @@ test('Admin publishes a track and a Nano student enrolls and reads the lesson',a
     await expect(page.getByTestId('lesson-content')).toContainText('The JVM executes Java bytecode.');
     await expect(enrolled.getByRole('progressbar')).toHaveAttribute('aria-valuenow','0');
     await page.getByRole('button',{name:'Mark Lesson Complete'}).click();
+    await expect(page.getByTestId('nano-activity')).toContainText('1 days');
     await expect(enrolled.getByRole('progressbar')).toHaveAttribute('aria-valuenow','100');
     await page.reload();
     await expect(enrolled.getByRole('progressbar')).toHaveAttribute('aria-valuenow','100');

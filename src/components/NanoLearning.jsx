@@ -46,9 +46,10 @@ export function AcademyCatalog(){
   </section>;
 }
 export function StudentLearning(){
-  const state=useCatalog('/api/nano/learning/progress');const [lesson,setLesson]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[completed,setCompleted]=useState(false);
+  const state=useCatalog('/api/nano/learning/progress');const [lesson,setLesson]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[completed,setCompleted]=useState(false),[engagement,setEngagement]=useState(null);
+  useEffect(()=>{setEngagement(null);if(!lesson||completed||lesson.format!=='ARTICLE')return;let active=true,inFlight=false;const signal=async()=>{if(document.hidden||inFlight)return;inFlight=true;try{const result=await authMutation('/api/nano/learning/lessons/'+lesson.id+'/engagement');if(active)setEngagement(result);}catch(e){if(active)setError(e.message);}finally{inFlight=false;}};signal();const timer=setInterval(signal,5000);return()=>{active=false;clearInterval(timer);};},[lesson,completed]);
   const open=async (id,isComplete)=>{setBusy(true);setError('');setLesson(null);setCompleted(isComplete);try{setLesson(await apiRequest('/api/nano/learning/lessons/'+id));}catch(e){setError(e.message);}finally{setBusy(false);}};
-  const complete=async()=>{if(!lesson||busy||completed)return;setBusy(true);setError('');try{await authMutation('/api/nano/learning/lessons/'+lesson.id+'/complete');setCompleted(true);state.reload();}catch(e){setError(e.message);}finally{setBusy(false);}};
+  const complete=async()=>{if(!lesson||busy||completed)return;setBusy(true);setError('');try{await authMutation('/api/nano/learning/lessons/'+lesson.id+'/complete');setCompleted(true);state.reload();window.dispatchEvent(new Event('nano-activity'));}catch(e){setError(e.message);}finally{setBusy(false);}};
   return <section className="mb-8"><div className="flex items-center justify-between flex-wrap gap-3 mb-4"><h2 className="text-2xl font-bold">My learning tracks</h2><Link to="/academy" className="text-cyan-300">Browse academy</Link></div>
       {state.error&&<p role="alert" className="text-rose-300">{state.error}</p>}
       {!state.data&&!state.error&&<p role="status">Loading enrollments…</p>}
@@ -61,7 +62,9 @@ export function StudentLearning(){
       {busy&&!lesson&&<p role="status" className="my-4">Loading lesson…</p>}
       {error&&<p role="alert" className="text-rose-300 my-4">{error}</p>}
       {lesson&&<article data-testid="lesson-content" className="p-6 mt-6 rounded-2xl bg-gray-900 border border-purple-700"><h2 className="text-2xl font-bold">{lesson.title}</h2><p className="text-gray-200 leading-relaxed whitespace-pre-wrap break-words mt-4">{lesson.body}</p>
-        <div className="flex flex-wrap items-center gap-4 mt-5">{completed?<p role="status" className="text-emerald-300">Lesson completed</p>:<button disabled={busy} onClick={complete} className="px-4 py-2 rounded-xl bg-emerald-700">Mark Lesson Complete</button>}<button onClick={()=>setLesson(null)} className="text-cyan-300">Close lesson</button></div></article>}
+        {lesson.format==='VIDEO'&&<div className="mt-4"><a className="text-cyan-300 underline" href={lesson.videoUrl} target="_blank" rel="noopener noreferrer">Open approved video ({Math.ceil(lesson.durationSeconds/60)} min)</a><p className="text-sm text-gray-400 mt-2">After watching, confirm completion below. External playback is self-reported.</p></div>}
+        {lesson.format==='ARTICLE'&&!completed&&<p className="text-sm text-gray-400 mt-3">Reading progress: {engagement?.seconds??0} / {engagement?.requiredSeconds??'…'} seconds. Confirm once you finish reading.</p>}
+        <div className="flex flex-wrap items-center gap-4 mt-5">{completed?<p role="status" className="text-emerald-300">Lesson completed</p>:<button disabled={busy||(lesson.format==='ARTICLE'&&(!engagement||engagement.seconds<engagement.requiredSeconds))} onClick={complete} className="px-4 py-2 rounded-xl bg-emerald-700">Mark Lesson Complete</button>}<button onClick={()=>setLesson(null)} className="text-cyan-300">Close lesson</button></div></article>}
   </section>;
 }
 function NewTrack({reload}){
@@ -84,10 +87,12 @@ function AddModule({track,reload}){
     {error&&<p role="alert" className="text-rose-300">{error}</p>}<button type="submit" disabled={busy} className="bg-purple-700 px-4 py-2 rounded-lg">Add Module</button></form>;
 }
 function AddLesson({track,module,reload}){
-  const [title,setTitle]=useState(''),[body,setBody]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
-  const save=async e=>{e.preventDefault();if(busy)return;setBusy(true);setError('');try{await authMutation('/api/admin/learning/tracks/'+track.id+'/modules/'+module.id+'/lessons',{title,body});reload();}catch(e){setError(e.message);}finally{setBusy(false);}};
+  const [title,setTitle]=useState(''),[body,setBody]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[format,setFormat]=useState('TEXT'),[videoUrl,setVideoUrl]=useState(''),[duration,setDuration]=useState('');
+  const save=async e=>{e.preventDefault();if(busy)return;setBusy(true);setError('');try{await authMutation('/api/admin/learning/tracks/'+track.id+'/modules/'+module.id+'/lessons',{title,body,format,...(format==='VIDEO'?{videoUrl,durationSeconds:Number(duration)}:{})});reload();}catch(e){setError(e.message);}finally{setBusy(false);}};
   return <form onSubmit={save} className="space-y-2 mt-3"><h5 className="text-sm font-semibold">Add lesson</h5>
     <label className="block text-sm">Lesson title<input required maxLength={160} value={title} onChange={e=>setTitle(e.target.value)} className={input}/></label>
+    <label className="block text-sm">Lesson format<select value={format} onChange={e=>setFormat(e.target.value)} className={input}><option value="TEXT">Text lesson</option><option value="ARTICLE">Article</option><option value="VIDEO">Video</option></select></label>
+    {format==='VIDEO'&&<><label className="block text-sm">Approved video URL<input required type="url" maxLength={2048} value={videoUrl} onChange={e=>setVideoUrl(e.target.value)} className={input}/></label><label className="block text-sm">Duration (seconds)<input required type="number" min={1} max={14400} value={duration} onChange={e=>setDuration(e.target.value)} className={input}/></label><p className="text-xs text-gray-400">YouTube and Vimeo links are supported as external videos.</p></>}
     <label className="block text-sm">Lesson content<textarea required maxLength={20000} rows={5} value={body} onChange={e=>setBody(e.target.value)} className={input}/></label>
     {error&&<p role="alert" className="text-rose-300">{error}</p>}<button type="submit" disabled={busy} className="bg-purple-700 px-4 py-2 rounded-lg">Add Lesson</button></form>;
 }

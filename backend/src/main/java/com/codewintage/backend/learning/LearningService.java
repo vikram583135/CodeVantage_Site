@@ -14,12 +14,13 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class LearningService {
     public enum Level { BEGINNER, INTERMEDIATE, ADVANCED }
+    public enum Format { TEXT, ARTICLE, VIDEO }
     private final JdbcTemplate jdbc;private final AccountService accounts;
     public LearningService(JdbcTemplate jdbc,AccountService accounts){this.jdbc=jdbc;this.accounts=accounts;}
     public record LessonOutline(UUID id,String title,int position){}
     public record ModuleOutline(UUID id,String title,String description,int position,List<LessonOutline> lessons){}
     public record Track(UUID id,String title,String description,String category,Level level,boolean published,boolean archived,Instant createdAt,List<ModuleOutline> modules){}
-    public record Lesson(UUID id,String title,String body,int position){}
+    public record Lesson(UUID id,String title,String body,int position,Format format,String videoUrl,Integer durationSeconds){}
     private record Row(UUID id,String title,String description,String category,Level level,boolean published,boolean archived,Instant createdAt){}
     private Row row(java.sql.ResultSet r,int n)throws java.sql.SQLException{
         return new Row(r.getObject("id",UUID.class),r.getString("title"),r.getString("description"),r.getString("category"),Level.valueOf(r.getString("level")),r.getBoolean("published"),r.getBoolean("archived"),r.getObject("created_at",OffsetDateTime.class).toInstant());
@@ -72,11 +73,21 @@ public class LearningService {
     }
     @Transactional
     public Track addLesson(UUID trackId,UUID moduleId,String title,String body){
+        return addLesson(trackId,moduleId,title,body,Format.TEXT,null,null);
+    }
+    @Transactional
+    public Track addLesson(UUID trackId,UUID moduleId,String title,String body,Format format,String videoUrl,Integer duration){
+        format=format==null?Format.TEXT:format;
+        if(format==Format.VIDEO){
+            try{var uri=java.net.URI.create(videoUrl);
+                if(!"https".equalsIgnoreCase(uri.getScheme())||uri.getHost()==null||uri.getUserInfo()!=null||uri.getPort()!=-1||!Set.of("www.youtube.com","youtube.com","youtu.be","vimeo.com","www.vimeo.com").contains(uri.getHost().toLowerCase(Locale.ROOT))||duration==null||duration<1||duration>14400)throw new IllegalArgumentException();
+            }catch(RuntimeException e){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"An approved HTTPS video link and duration are required");}
+        }else if(videoUrl!=null||duration!=null)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Media applies only to video lessons");
         draft(trackId);
         long matching=jdbc.queryForObject("select count(*) from learning_modules where id=? and track_id=?",Long.class,moduleId,trackId);
         if(matching==0)throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         int position=jdbc.queryForObject("select coalesce(max(position),0)+1 from learning_lessons where module_id=?",Integer.class,moduleId);
-        jdbc.update("insert into learning_lessons(id,module_id,title,body,position) values (?,?,?,?,?)",UUID.randomUUID(),moduleId,title.strip(),body.strip(),position);
+        jdbc.update("insert into learning_lessons(id,module_id,title,body,position,format,video_url,duration_seconds) values (?,?,?,?,?,?,?,?)",UUID.randomUUID(),moduleId,title.strip(),body.strip(),position,format.name(),videoUrl,duration);
         return view(find(trackId,false,false));
     }
     @Transactional
@@ -96,7 +107,7 @@ public class LearningService {
         long total=jdbc.queryForObject("select count(*) from student_enrollments e join learning_tracks t on t.id=e.track_id where e.student_id=? and t.published=true",Long.class,student);
         return new PageImpl<>(rows.stream().map(this::view).toList(),page,total);
     }
-    private Lesson lesson(java.sql.ResultSet r,int n)throws java.sql.SQLException{return new Lesson(r.getObject("id",UUID.class),r.getString("title"),r.getString("body"),r.getInt("position"));}
+    private Lesson lesson(java.sql.ResultSet r,int n)throws java.sql.SQLException{return new Lesson(r.getObject("id",UUID.class),r.getString("title"),r.getString("body"),r.getInt("position"),Format.valueOf(r.getString("format")),r.getString("video_url"),r.getObject("duration_seconds",Integer.class));}
     public Lesson lessonForStudent(String email,UUID lessonId){
         var rows=jdbc.query("select l.* from learning_lessons l join learning_modules m on m.id=l.module_id join learning_tracks t on t.id=m.track_id join student_enrollments e on e.track_id=t.id where l.id=? and e.student_id=? and t.published=true",this::lesson,lessonId,accounts.profile(email).id());
         if(rows.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND);return rows.getFirst();

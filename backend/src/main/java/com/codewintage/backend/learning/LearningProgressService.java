@@ -8,6 +8,8 @@ import java.time.OffsetDateTime;
 import org.springframework.data.domain.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -29,11 +31,34 @@ public class LearningProgressService {
     }
     @Transactional
     public Progress complete(String email,UUID id){
-        learning.lessonForStudent(email,id);
+        var lesson=learning.lessonForStudent(email,id);
         UUID student=accounts.profile(email).id();
+        if(lesson.format()==LearningService.Format.ARTICLE && !alreadyComplete(student,id) && engagement(student,id)<articleThreshold(lesson.body()))throw new ResponseStatusException(HttpStatus.CONFLICT,"Read the article before confirming completion");
         UUID track=jdbc.queryForObject("select m.track_id from learning_lessons l join learning_modules m on m.id=l.module_id where l.id=?",UUID.class,id);
         jdbc.update("insert into lesson_completions(student_id,lesson_id) values (?,?) on conflict do nothing",student,id);
         return progress(student,track);
+    }
+    private boolean alreadyComplete(UUID student,UUID id){
+        return Boolean.TRUE.equals(jdbc.queryForObject("select exists(select 1 from lesson_completions where student_id=? and lesson_id=?)",Boolean.class,student,id));
+    }
+    private int engagement(UUID student,UUID id){
+        return jdbc.queryForObject("select coalesce((select seconds from lesson_engagement where student_id=? and lesson_id=?),0)",Integer.class,student,id);
+    }
+    private int articleThreshold(String body){return Math.max(10,Math.min(300,(int)Math.ceil(body.trim().split("\\s+").length*60.0/240)));}
+    public record Engagement(int seconds,int requiredSeconds,boolean completed){}
+    @Transactional
+    public Engagement signal(String email,UUID id){
+        var lesson=learning.lessonForStudent(email,id);
+        UUID student=accounts.profile(email).id();
+        if(lesson.format()!=LearningService.Format.ARTICLE) return new Engagement(0,0,alreadyComplete(student,id));
+        // Time is measured by the server, not a client-supplied duration. Long gaps do not accrue.
+        jdbc.update("""
+            insert into lesson_engagement(student_id,lesson_id) values (?,?)
+            on conflict(student_id,lesson_id) do update set
+                seconds=least(300,lesson_engagement.seconds+case when extract(epoch from clock_timestamp()-lesson_engagement.last_signal) between 3 and 20 then floor(extract(epoch from clock_timestamp()-lesson_engagement.last_signal))::int else 0 end),
+                last_signal=clock_timestamp()
+            """,student,id);
+        return new Engagement(engagement(student,id),articleThreshold(lesson.body()),alreadyComplete(student,id));
     }
     public Page<AdminProgress> admin(int p,int s){
         var page=PageRequest.of(Math.max(0,p),Math.max(1,Math.min(s,100)));

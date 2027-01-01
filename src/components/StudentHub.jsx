@@ -1,6 +1,7 @@
 import React from 'react';
 import {useAuth} from '../context/AuthContext';
 import PortalGate from './PortalGate';
+import NanoActivity from './NanoActivity';
 import {StudentLearning} from './NanoLearning';
 import {StudentAssessments} from './NanoAssessments';
 import {StudentCertificates} from './NanoCertificates';
@@ -14,6 +15,7 @@ function StudentHome(){
       <h1 className="text-3xl md:text-4xl font-bold">Welcome, {user.name}</h1>
       <p className="text-gray-400 mt-2">{user.email} · {user.stream || 'Learning stream not selected'}</p>
     </div>
+    <NanoActivity/>
     <StudentLearning/>
     <StudentAssessments/>
     <StudentCertificates/>

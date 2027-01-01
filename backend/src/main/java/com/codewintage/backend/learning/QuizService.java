@@ -89,6 +89,10 @@ public class QuizService {
     @Transactional
     public Attempt submit(String email,UUID quizId,UUID submission,Map<UUID,Integer> answers){
         UUID student=accounts.profile(email).id();var quiz=authorized(student,quizId);var questions=questions(quizId);
+        jdbc.queryForObject("select id from accounts where id=? for update",UUID.class,student);
+        var previous=jdbc.query("select * from quiz_attempts where student_id=? and quiz_id=? and submission_id=?",this::attempt,student,quizId,submission);
+        if(!previous.isEmpty())return previous.getFirst();
+        if(jdbc.queryForObject("select count(*) from quiz_attempts where student_id=? and submitted_at>now()-interval '1 minute'",Integer.class,student)>=10)throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,"Assessment rate limit");
         if(answers.size()!=questions.size()||questions.stream().anyMatch(q->!answers.containsKey(q.id())||answers.get(q.id())==null||answers.get(q.id())<0||answers.get(q.id())>3))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Answer every question once");
         int correct=(int)questions.stream().filter(q->answers.get(q.id())==q.correctIndex()).count();
         int score=100*correct/questions.size();boolean passed=score>=quiz.passPercent();UUID id=UUID.randomUUID();

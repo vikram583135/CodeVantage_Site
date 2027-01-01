@@ -45,7 +45,7 @@ export function StudentAssessments(){
   const state=usePage('/api/nano/learning/quizzes');
   const [taking,setTaking]=useState(null),[answers,setAnswers]=useState({}),[result,setResult]=useState(null),[submission,setSubmission]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const start=async id=>{setBusy(true);setError('');setResult(null);try{setTaking(await apiRequest('/api/nano/learning/quizzes/'+id));setAnswers({});setSubmission(crypto.randomUUID());}catch(e){setError(e.message);}finally{setBusy(false);}};
-  const submit=async e=>{e.preventDefault();if(!taking||busy)return;setBusy(true);setError('');try{setResult(await authMutation('/api/nano/learning/quizzes/'+taking.quiz.id+'/attempts',{submissionId:submission,answers}));state.reload();}catch(e){setError(e.message);}finally{setBusy(false);}};
+  const submit=async e=>{e.preventDefault();if(!taking||busy)return;setBusy(true);setError('');try{setResult(await authMutation('/api/nano/learning/quizzes/'+taking.quiz.id+'/attempts',{submissionId:submission,answers}));state.reload();window.dispatchEvent(new Event('nano-activity'));}catch(e){setError(e.message);}finally{setBusy(false);}};
   return <section className="my-10"><div className="flex justify-between items-center mb-4"><h2 className="text-2xl font-bold">My assessments</h2><button onClick={state.reload} className="text-cyan-300 text-sm">Refresh assessments</button></div>
     {state.error&&<p role="alert" className="text-rose-300">{state.error}</p>}
     {state.data&&state.data.content.length===0&&<p className="text-gray-400">No assessments are available for your enrolled tracks yet.</p>}

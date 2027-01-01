@@ -16,7 +16,7 @@ public class LearningController {
     public record TrackInput(@NotBlank @Size(max=160) String title,@NotBlank @Size(max=2000) String description,@NotBlank @Size(max=80) String category,@NotNull Level level){}
     public record ArchiveInput(@NotNull Boolean archived){}
     public record ModuleInput(@NotBlank @Size(max=160) String title,@Size(max=1000) String description){}
-    public record LessonInput(@NotBlank @Size(max=160) String title,@NotBlank @Size(max=20000) String body){}
+    public record LessonInput(@NotBlank @Size(max=160) String title,@NotBlank @Size(max=20000) String body,Format format,@Size(max=2048) String videoUrl,@Min(1) @Max(14400) Integer durationSeconds){}
     @GetMapping("/academy/tracks")
     public Page<Track> catalog(@RequestParam(defaultValue="0")int page,@RequestParam(defaultValue="10")int size){return learning.list(true,page,size);}
     @GetMapping("/academy/tracks/{id}")
@@ -32,7 +32,7 @@ public class LearningController {
     @PostMapping("/admin/learning/tracks/{id}/modules") @ResponseStatus(HttpStatus.CREATED)
     public Track module(@PathVariable UUID id,@Valid @RequestBody ModuleInput input){return learning.addModule(id,input.title(),input.description());}
     @PostMapping("/admin/learning/tracks/{id}/modules/{moduleId}/lessons") @ResponseStatus(HttpStatus.CREATED)
-    public Track lesson(@PathVariable UUID id,@PathVariable UUID moduleId,@Valid @RequestBody LessonInput input){return learning.addLesson(id,moduleId,input.title(),input.body());}
+    public Track lesson(@PathVariable UUID id,@PathVariable UUID moduleId,@Valid @RequestBody LessonInput input){return learning.addLesson(id,moduleId,input.title(),input.body(),input.format(),input.videoUrl(),input.durationSeconds());}
     @PostMapping("/admin/learning/tracks/{id}/publish")
     public Track publish(@PathVariable UUID id){return learning.publish(id);}
     @GetMapping("/admin/learning/lessons/{id}")
