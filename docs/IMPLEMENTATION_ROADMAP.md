@@ -109,6 +109,7 @@ Pro definition of done: real registration → request → admin acceptance → p
 
 **Immediate next action:** owner deploys a synthetic-data AWS staging environment using [the deployment guide](PRODUCTION_RELEASE.md), chooses either the Pro-only or full checkpoint, and verifies real SMTP, TLS, scanner, backup restoration, security/privacy and release gates. Marketing/performance improvements and real learning content remain separate launch work. Merge only after actual production readiness is established.
 
-## Proposed Nano enhancements (not started)
-- [ ] [Nano activity, DSA and secure judging implementation plan](NANO_ENHANCEMENT_PLAN.md): lesson formats, activity/streaks, coding workspace, isolated judging and release verification.
+## Nano enhancements (in development)
+- [x] Initial lesson formats, server-owned activity and 365-day streak heatmap: [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53158997607), 24 backend tests, 3 browser scenarios, React and Docker builds. External video viewing is self-reported; article engagement is not proof of comprehension.
+- [ ] [Nano activity, DSA and secure judging implementation plan](NANO_ENHANCEMENT_PLAN.md): coding workspace, isolated judging and release verification in development.
 - Placement integration and shared student SSO remain deferred; not part of this enhancement plan.

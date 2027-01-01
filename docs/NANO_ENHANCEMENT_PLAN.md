@@ -1,6 +1,6 @@
 # Nano enhancement — implementation plan
 
-**Status:** Proposed; no feature implementation started.  
+**Status:** In development; chunks 1–2 initial implementation verified, chunks 3–5 underway.  
 **Base:** Verified Pro + Nano MVP on `feature/backend-foundation` (Java 25, Spring Boot, PostgreSQL, React). Keep `master` unchanged until production release gates pass.  
 **Scope:** Learning activity, video/article lessons, DSA workspace and automated judging. Placement Management System linking and SSO are deferred to a separate future phase. Keep Pro login and existing workflows unchanged.
 
@@ -9,6 +9,8 @@
 Sign in → open Nano dashboard → see current and longest streak and a GitHub-style daily activity grid → study an article or video → take assessments → open DSA practice → select a problem and language → enter code → submit → see a reliable verdict and submission history. A first accepted solution contributes to the learning activity grid. Admins manage learning content, coding problems and test cases. Certificates maintain their existing eligibility rules unless a future course explicitly requires coding.
 
 ## Chunk 1 — Lesson formats and meaningful activity
+
+Initial implementation passed [CI 53158997607](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53158997607) (24 backend tests and 3 browser scenarios, React and Docker builds). Article activity uses bounded server-timed engagement and explicit completion. Approved external YouTube/Vimeo video links use explicit self-reported completion; integrated playback telemetry remains a future extension when a media provider is selected.
 - [ ] Extend lesson content to support ARTICLE and VIDEO while preserving existing text lessons and progress records; store safe approved video references and article content.
 - [ ] Add accessible video/article views, progress/resume and explicit completion. For supported video playback, count completion after a configured threshold (initially 90% of duration watched, with bounded, deduplicated playback progress); for articles, use a configurable reading threshold and a completion confirmation. Do not claim that playback or scrolling independently proves learning.
 - [ ] Keep raw playback updates separate from meaningful activity; throttle and validate updates, reject implausible jumps and unauthorized lesson access. Unsupported third-party embeds use honest self-reported completion.
@@ -17,6 +19,8 @@ Sign in → open Nano dashboard → see current and longest streak and a GitHub-
 - [ ] Test legacy lessons, ownership, duplicate events, retries, mobile/accessibility, playback/reading thresholds and completion rules.
 
 ## Chunk 2 — Daily heatmap and streaks
+
+The activity API, timezone setting, current/longest streak, active days, interactive 365-day heatmap and private history passed the same CI run. Additional edge-case testing will accompany combined release verification.
 - [ ] Add a student-only activity API returning the last 365 days, counts by activity type, current streak, longest streak and total active days; support a date range with a bounded limit.
 - [ ] Store UTC timestamps, calculate calendar days in a documented student time zone (default Asia/Kolkata, with configurable profile time zone and consistent recomputation). Define current streak as consecutive active days through today or yesterday if today is still open.
 - [ ] Keep time-zone changes from manufacturing activity; de-duplicate events by stable source IDs, and use indexed date-range aggregation. Add a daily rollup only when volume warrants it.
