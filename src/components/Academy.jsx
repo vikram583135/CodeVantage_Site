@@ -152,7 +152,7 @@ const INTERNSHIPS = [
 ];
 
 const Academy = () => {
-  const { user, openAuthModal, addXP } = useAuth();
+  const { user, openAuthModal } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState('All');
 
   const categories = ['All', 'AI', 'Web', 'Cloud', 'Security', 'Data', 'Mobile', 'IoT'];
@@ -166,8 +166,7 @@ const Academy = () => {
       openAuthModal('register', 'nano');
       return;
     }
-    addXP(100);
-    alert(`Enrolled in "${track.title}"! You earned +100 XP.`);
+    alert('Track enrollment is not available yet. No enrollment or XP has been recorded.');
   };
 
   return (
@@ -276,7 +275,7 @@ const Academy = () => {
                 onClick={() => handleTrackEnroll(track)}
                 className="w-full py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2"
               >
-                <span>{user?.role === 'nano' ? 'Start Track (+100 XP)' : 'Enroll in Track'}</span>
+                <span>{user?.role === 'nano' ? 'Enrollment coming soon' : 'Enroll in Track'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </motion.div>
@@ -332,7 +331,7 @@ const Academy = () => {
                   if (!user) {
                     openAuthModal('register', 'nano');
                   } else {
-                    alert(`Application submitted for ${int.role} at ${int.company}!`);
+                    alert('Applications are not open yet. No application has been submitted.');
                   }
                 }}
                 className="w-full py-2.5 rounded-xl bg-gray-800 hover:bg-purple-600 text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5"
