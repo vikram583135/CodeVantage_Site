@@ -29,6 +29,7 @@ public class BillingController {
     public record NewPayment(@NotNull @DecimalMin("0.01") @Digits(integer=10,fraction=2) BigDecimal amount,
         @NotNull InvoicePayment.Method method,@NotNull @PastOrPresent LocalDate paymentDate,@NotBlank @Size(max=120) String reference) {}
     public record AdminInvoiceView(InvoiceView invoice,String projectTitle,AccountView owner) {}
+    public record ClientInvoiceView(InvoiceView invoice,String projectTitle) {}
     @PostMapping("/admin/projects/{id}/invoices")
     @ResponseStatus(HttpStatus.CREATED)
     public InvoiceView create(@PathVariable UUID id,@Valid @RequestBody NewInvoice input) { return billing.create(id,input.description(),input.amount(),input.dueDate()); }
@@ -46,7 +47,11 @@ public class BillingController {
         return result.map(i->new AdminInvoiceView(i,p.get(i.projectId()).getTitle(),AccountView.from(a.get(i.ownerId()))));
     }
     @GetMapping("/pro/invoices")
-    public Page<InvoiceView> own(Authentication auth,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size) { return billing.own(auth.getName(),page,size); }
+    public Page<ClientInvoiceView> own(Authentication auth,@RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size) {
+        var result=billing.own(auth.getName(),page,size);
+        var p=projects.findAllById(result.getContent().stream().map(InvoiceView::projectId).toList()).stream().collect(Collectors.toMap(ActiveProject::getId,Function.identity()));
+        return result.map(i->new ClientInvoiceView(i,p.get(i.projectId()).getTitle()));
+    }
     @GetMapping("/pro/invoices/{id}")
     public InvoiceView get(Authentication auth,@PathVariable UUID id) { return billing.ownInvoice(auth.getName(),id); }
 }
