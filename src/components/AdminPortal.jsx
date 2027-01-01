@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest } from '../api/auth';
 import PortalGate from './PortalGate';
+import { AdminProjectRequests } from './ProjectRequests';
 
 function Accounts() {
   const [page, setPage] = useState(0);
@@ -18,7 +19,7 @@ function Accounts() {
 
   return <section className="container mx-auto px-6 py-12">
     <h1 className="text-4xl font-bold text-cyan-300 mb-3">Admin Portal</h1>
-    <p className="text-gray-400 mb-8">Manage platform accounts. This list is restricted to administrators.</p>
+    <p className="text-gray-400 mb-8">Manage platform accounts and review proposals. This portal is restricted to administrators.</p>
     {error && <p role="alert" className="text-rose-300">{error}</p>}
     {!result && !error && <p role="status">Loading accounts…</p>}
     {result && <div className="bg-gray-900 border border-gray-800 rounded-2xl p-5 overflow-x-auto">
@@ -34,6 +35,7 @@ function Accounts() {
         <button disabled={page + 1 >= result.totalPages} onClick={() => setPage(p => p + 1)} className="p-2 disabled:opacity-40">Next</button>
       </div>
     </div>}
+    <AdminProjectRequests />
   </section>;
 }
 
