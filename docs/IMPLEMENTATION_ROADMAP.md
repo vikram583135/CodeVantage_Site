@@ -108,3 +108,7 @@ Pro definition of done: real registration → request → admin acceptance → p
 **Full Pro + Nano MVP checkpoint:** commit `152a13065412f5fcc1f7e7eedec0f734808751aa`. [Final passing CI](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53134328923). All planned Pro and Nano implementation chunks are complete and tested. Development remains on `feature/backend-foundation`; historical `feature/nano-learning` is retained unchanged. Master has not been merged or deployed.
 
 **Immediate next action:** owner deploys a synthetic-data AWS staging environment using [the deployment guide](PRODUCTION_RELEASE.md), chooses either the Pro-only or full checkpoint, and verifies real SMTP, TLS, scanner, backup restoration, security/privacy and release gates. Marketing/performance improvements and real learning content remain separate launch work. Merge only after actual production readiness is established.
+
+## Proposed Nano enhancements (not started)
+- [ ] [Nano activity, DSA and secure judging implementation plan](NANO_ENHANCEMENT_PLAN.md): lesson formats, activity/streaks, coding workspace, isolated judging and release verification.
+- Placement integration and shared student SSO remain deferred; not part of this enhancement plan.
