@@ -227,5 +227,20 @@ test('Admin publishes a track and a Nano student enrolls and reads the lesson',a
     await taking.getByRole('button',{name:'Submit Assessment'}).click();
     await expect(taking).toContainText('100% — Passed');
     await expect(studentQuiz).toContainText('100% · Passed');
+    await page.getByRole('button',{name:'Refresh certificates'}).click();
+    const eligibility=page.getByTestId('certificate-eligibility').filter({hasText:title});
+    await expect(eligibility).toContainText('You are eligible');
+    await eligibility.getByRole('checkbox').check();
+    await eligibility.getByRole('button',{name:'Issue Certificate'}).click();
+    await expect(eligibility).toContainText('Certificate issued');
+    const link=await eligibility.getByRole('link',{name:'Verify certificate'}).getAttribute('href');
+    const verification=await browser.newPage({reducedMotion:'reduce'});
+    try{
+      await verification.goto('http://127.0.0.1:5173'+link);
+      const cert=verification.getByTestId('public-certificate');
+      await expect(cert).toContainText('Verified certificate');
+      await expect(cert).toContainText('Nano Learner');
+      await expect(cert).toContainText(title);
+    }finally{await verification.close();}
   }finally{await admin.close();}
 });

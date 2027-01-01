@@ -14,6 +14,7 @@ import Testimonials from './components/Testimonials';
 import Portfolio from './components/Portfolio';
 const FloatingSpheres = React.lazy(() => import('./components/FloatingSpheres'));
 import AccountAction from './components/AccountAction';
+import VerifyCertificate from './components/NanoCertificates';
 import AuthModal from './components/AuthModal';
 import Academy from './components/Academy';
 import Reviews from './components/Reviews';
@@ -140,6 +141,7 @@ function App() {
               </PageLayout>
             } />
 
+            <Route path="/verify/:code" element={<PageLayout><VerifyCertificate /></PageLayout>} />
             <Route path="/account-action" element={<PageLayout><AccountAction /></PageLayout>} />
             <Route path="/admin" element={<PageLayout><AdminPortal /></PageLayout>} />
 

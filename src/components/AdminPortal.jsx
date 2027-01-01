@@ -8,6 +8,7 @@ import { AdminDocuments } from './ProjectDocuments';
 import { Notifications } from './ProjectCommunication';
 import { AdminLearning } from './NanoLearning';
 import { AdminAssessments } from './NanoAssessments';
+import { AdminCertificates } from './NanoCertificates';
 
 function Accounts() {
   const [page, setPage] = useState(0);
@@ -51,6 +52,7 @@ function Accounts() {
     <AdminDocuments revision={documentRevision} />
     <AdminLearning />
     <AdminAssessments />
+    <AdminCertificates />
   </section>;
 }
 

@@ -61,7 +61,9 @@ public class QuizService {
     }
     @Transactional
     public AdminQuiz publish(UUID id){
-        draft(id);if(questions(id).isEmpty())throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Add a question first");
+        var q=draft(id);
+        jdbc.queryForObject("select id from learning_tracks where id=? for update",UUID.class,q.trackId());
+        if(questions(id).isEmpty())throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Add a question first");
         jdbc.update("update learning_quizzes set published=true where id=?",id);return admin(find(id,false));
     }
     private QuizRow authorized(UUID student,UUID id){

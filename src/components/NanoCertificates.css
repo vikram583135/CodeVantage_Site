@@ -1,0 +1,6 @@
+@media print {
+  body * { visibility: hidden !important; }
+  .certificate-print-sheet, .certificate-print-sheet * { visibility: visible !important; }
+  .certificate-print-sheet { position: absolute; left: 0; top: 0; width: 100%; max-width: none !important; background: white !important; color: black !important; border-color: #153d5b !important; margin: 0 !important; }
+  .certificate-print-sheet * { color: black !important; }
+}

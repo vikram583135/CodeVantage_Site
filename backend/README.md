@@ -124,7 +124,7 @@ The Nano branch replaces demo academy tracks with real database-backed content. 
 - GET /api/nano/learning/tracks: student's own enrolled tracks.
 - GET /api/nano/learning/lessons/{id}: only a student enrolled in the lesson's published track can read its body.
 
-Real persisted lesson completion and progress are now implemented; quizzes and server-graded assessment attempts are implemented; certificate generation, curated resources and internships are upcoming Nano chunks. No paid-course transactions in this release.
+Real persisted lesson completion and progress are now implemented; quizzes and server-graded assessment attempts are implemented; verifiable certificates are implemented; curated resources and optional internships remain. No paid-course transactions in this release.
 
 ## Nano lesson progress
 
@@ -145,6 +145,17 @@ Admins create assessments for published tracks, add up to 50 four-option questio
 - POST /api/nano/learning/quizzes/{id}/attempts: submissionId (UUID) and answer map {questionId: optionIndex}. The server validates all questions, calculates score, stores the attempt and returns pass status. Repeated submission IDs return the same attempt.
 
 No proctoring or timed exam is implied; additional abuse controls and assessment policy are production gates.
+
+## Nano completion certificates
+
+Students qualify only after completing every lesson and passing every published assessment for an enrolled track (at least one assessment is required). The student must explicitly consent to sharing their name and track title via a unique verification link. Issuance is idempotent and stores a snapshot of completion criteria. A certificate is a CodeWINtage course-completion record, not an accredited qualification.
+
+- GET /api/nano/learning/certificates: eligibility and existing certificates for the signed-in student.
+- POST /api/nano/learning/tracks/{id}/certificate: publicConsent must be true.
+- GET /api/academy/certificates/{code}: public verification; omits email, account ID and internal revocation reason.
+- GET /api/admin/learning/certificates and POST /api/admin/learning/certificates/{id}/revoke (reason required).
+
+The public verification route /verify/{code} supports print/save as PDF. Revoked certificates remain verifiable as revoked; they cannot be printed as valid or automatically reissued.
 
 ## Production gates
 
