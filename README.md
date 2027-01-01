@@ -7,7 +7,7 @@ CodeWINtage is a React application backed by Java 25, Spring Boot 3.5 and Postgr
 ## What the platform supports
 
 - **Pro clients:** submit software proposals, track approvals, projects and milestones, view invoice/payment records, download private contract and deliverable revisions, acknowledge receipt, and exchange project messages.
-- **Nano students:** browse published learning tracks, enroll, read lessons, record progress, take server-graded assessments and obtain verifiable course-completion certificates. Curated resources and internal or approved opportunities are available through the student portal.
+- **Nano students:** browse published learning tracks, enroll, read lessons, record progress, take server-graded assessments and obtain verifiable course-completion certificates. Curated resources and internal or approved opportunities are available through the student portal. Nano also includes article/video lesson formats, daily learning streaks and a GitHub-style activity heatmap, a versioned DSA catalog, private coding drafts and gated submission history.
 - **Administrators:** manage accounts, review requests, create projects, update milestones, manage billing and private documents, communicate with clients, publish learning content, review student progress and applications, and revoke certificates.
 
 The payment ledger records externally received payments; it does not charge customers or generate statutory tax invoices. Document acknowledgements are not legal signatures. Course completion certificates are not accredited qualifications.
@@ -48,11 +48,15 @@ Open `http://localhost:5173`. Vite proxies API requests to Spring Boot at port 8
 - [Implementation roadmap and test evidence](docs/IMPLEMENTATION_ROADMAP.md)
 - [Backend API and security configuration](backend/README.md)
 - [AWS / Docker production deployment guide](docs/PRODUCTION_RELEASE.md)
+- [Nano enhancement implementation plan and evidence](docs/NANO_ENHANCEMENT_PLAN.md)
+- [Isolated Java 25 judge staging runbook](docs/JUDGE_WORKER.md)
 - [Production Compose template](compose.production.yml)
 
 ## Branches and release status
 
 Development occurs on `feature/backend-foundation` for Pro and Nano. The verified Pro-only deployment snapshot is commit `f1329a08b5c44987d1c1a5a3e6b7453982ece562`. The verified combined Pro + Nano MVP snapshot is commit `152a13065412f5fcc1f7e7eedec0f734808751aa`. Final CI passed 23 backend tests, three browser scenarios, the React build, Compose validation and both Docker image builds. See the roadmap and [CI evidence](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53134328923).
+
+The verified enhanced Pro + Nano candidate is commit `16c6fd33008e279bafbfaa63a550ac2fe43471f8`. [Combined CI](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53161558774) passed 28 backend tests, four Chromium scenarios, 14 mocked judge-worker unit tests, React and container builds, Caddy/Compose and script validation. Java 25 judging is disabled by default and requires a separately reviewed gVisor worker on dedicated staging infrastructure; Python/C++ support is currently editor-only. No live judge or AWS staging has been certified.
 
 The default branch is intentionally not changed until actual staging and production release gates are satisfied. Automated tests and image builds do not constitute a live AWS deployment. Configure real SMTP, domain/HTTPS, scanner, backups, monitoring, retention policies and staging verification before customer use.
 

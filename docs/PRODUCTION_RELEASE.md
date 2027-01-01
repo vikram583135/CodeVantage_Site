@@ -2,6 +2,10 @@
 
 This is a **deployment template, not an active production deployment**. Never merge or publish customer access until the checklist is confirmed on a staging environment. Java 25, PostgreSQL 17, HTTPS, SMTP and malware scanning are required for the production profile.
 
+## Verified enhanced release candidate
+
+For both Pro and Nano with streaks and DSA workspace, use exact tested commit `16c6fd33008e279bafbfaa63a550ac2fe43471f8` instead of the historical Pro-only checkpoint below. [Combined passing CI](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53161558774) verified backend, browser, worker unit tests and deployment configuration; it did not deploy to AWS. First stage with the judge disabled. Do not set `JUDGE_ENABLED` or `JUDGE_ISOLATION_VERIFIED` true until the [separate worker staging runbook](JUDGE_WORKER.md) passes independent review and real-host tests. The standard public Caddy route intentionally blocks private worker traffic. Production remains owner-managed.
+
 ## 1. Deployment instructions (self-hosted Docker Compose)
 
 1. Prepare a Linux server with Docker Engine and Compose v2, Git, and a domain you own. Point the DNS A/AAAA records to the server and allow TCP 80 and 443. Do not expose port 5432, 8080 or 3310.

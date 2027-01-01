@@ -1,8 +1,22 @@
 # Nano enhancement — implementation plan
 
-**Status:** In development; chunks 1–2 initial implementation verified, chunks 3–5 underway.  
+**Status:** Development implementation and combined automated verification complete; real deployment and live judging activation are pending.  
 **Base:** Verified Pro + Nano MVP on `feature/backend-foundation` (Java 25, Spring Boot, PostgreSQL, React). Keep `master` unchanged until production release gates pass.  
 **Scope:** Learning activity, video/article lessons, DSA workspace and automated judging. Placement Management System linking and SSO are deferred to a separate future phase. Keep Pro login and existing workflows unchanged.
+
+## Verified implementation checkpoint
+
+Commit `16c6fd33008e279bafbfaa63a550ac2fe43471f8`, [passing combined CI](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53161558774): **28 Java/PostgreSQL backend tests, 4 Chromium browser scenarios, 14 Python judge-worker unit tests**, React production build, Compose and Caddy validation, backup/restore script syntax checks, and both Docker image builds passed. The initial browser run exposed a dropdown locator/accessibility issue; corrected and full retry passed. Worker review also corrected an attach/exit-state mismatch that could have mistaken lost output for success.
+
+| Chunk | Development status | Remaining real-world gate or scope limit |
+|---|---|---|
+| 1. Lesson formats and activity | Verified | Linked approved YouTube/Vimeo videos use explicit self-reported completion; no verified playback tracking or media-host integration. Article timing is a reading aid, not proof. |
+| 2. Activity grid and streaks | Verified | Calendar gap/time-zone/privacy tests passed; production load and accessibility review still needed. |
+| 3. DSA workspace | Verified | Versioned problem catalog, private per-language drafts, filters and admin authoring. Java/Python/C++ editing; actual language runtime restricted to Java. |
+| 4. Submission judge | Code + mocked protocol verified | Java 25 worker never executes within main backend; real gVisor host, private TLS ingress, image, runtime and resource-limit verification are mandatory. Memory metrics remain null when unavailable. |
+| 5. Integration and operations | Automated release checks passed | Owner AWS staging, deployment/restore drills, monitoring, security review and operational sign-off remain. Live judge default-off; optional additional activity/editor rollout toggles and provider-specific playback telemetry are not shipped. |
+
+Placement integration and common student sign-in remain deferred. Full production readiness is **not established** by this CI run. Follow the [production guide](PRODUCTION_RELEASE.md) and [isolated judge runbook](JUDGE_WORKER.md). No AWS resources created, no master merge, no live code execution enabled.
 
 ## Target student experience
 

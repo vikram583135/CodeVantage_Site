@@ -107,9 +107,15 @@ Pro definition of done: real registration → request → admin acceptance → p
 
 **Full Pro + Nano MVP checkpoint:** commit `152a13065412f5fcc1f7e7eedec0f734808751aa`. [Final passing CI](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53134328923). All planned Pro and Nano implementation chunks are complete and tested. Development remains on `feature/backend-foundation`; historical `feature/nano-learning` is retained unchanged. Master has not been merged or deployed.
 
-**Immediate next action:** owner deploys a synthetic-data AWS staging environment using [the deployment guide](PRODUCTION_RELEASE.md), chooses either the Pro-only or full checkpoint, and verifies real SMTP, TLS, scanner, backup restoration, security/privacy and release gates. Marketing/performance improvements and real learning content remain separate launch work. Merge only after actual production readiness is established.
+**Immediate next action:** owner deploys synthetic-data AWS staging using [the deployment guide](PRODUCTION_RELEASE.md), choosing the verified Pro-only, original full MVP, or enhanced checkpoint below, and verifies real SMTP, TLS, scanner, backup restoration, security/privacy and release gates. Marketing/performance improvements and real learning content remain launch work. Merge only after actual production readiness is established.
 
-## Nano enhancements (in development)
+## Nano enhancements (development and combined CI verified)
 - [x] Initial lesson formats, server-owned activity and 365-day streak heatmap: [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53158997607), 24 backend tests, 3 browser scenarios, React and Docker builds. External video viewing is self-reported; article engagement is not proof of comprehension.
-- [ ] [Nano activity, DSA and secure judging implementation plan](NANO_ENHANCEMENT_PLAN.md): coding workspace, isolated judging and release verification in development.
+- [x] Versioned DSA catalog, admin problem/test authoring, private drafts, student editor, hidden-test isolation and browser workflow.
+- [x] Durable queued submission protocol: ownership, idempotency, quotas, worker authentication, renewable leases and bounded retries, private verdicts and first accepted solution activity.
+- [x] Separate compile-once Java 25 gVisor worker implementation, early failure, fresh sandbox per test, bounded resource/output policy and cleanup. No ordinary-runtime fallback; live judging disabled by default. Python/C++ editor-only.
+- [x] Deployment hardening: separate networks, capability-restricted read-only backend, bounded logs, block judge private API at public ingress, request size limits, safe backup checksums and staging restore safeguards.
+- [x] Combined [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53161558774): 28 backend tests, 4 Chromium scenarios, 14 worker unit tests, React build, Compose/Caddy validation, shell syntax and both Docker builds.
+- [ ] Real AWS staging and independent worker-isolation/security verification (see [judge worker runbook](JUDGE_WORKER.md)); keep live judging disabled until passed. Review data retention, real content, monitoring, security and launch gates.
+- [Full enhancement plan and scope limits](NANO_ENHANCEMENT_PLAN.md). Verified enhanced checkpoint: `16c6fd33008e279bafbfaa63a550ac2fe43471f8`. Master remains unchanged.
 - Placement integration and shared student SSO remain deferred; not part of this enhancement plan.
