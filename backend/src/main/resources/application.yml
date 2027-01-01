@@ -11,6 +11,13 @@ spring:
       ddl-auto: validate
 server:
   port: ${PORT:8080}
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}
 management:
   endpoints:
     web:
