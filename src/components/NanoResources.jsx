@@ -32,7 +32,7 @@ export function AdminResources(){
       <label className="block">Resource description<textarea name="description" value={form.description} onChange={change} maxLength={1000} className={input}/></label>
       <label className="block">Resource URL (HTTPS)<input type="url" name="url" value={form.url} onChange={change} required maxLength={2000} className={input}/></label>
       <label className="block">Resource type<select name="kind" value={form.kind} onChange={change} className={input}>{['ARTICLE','VIDEO','DOCUMENT','REFERENCE'].map(v=><option key={v} value={v}>{v}</option>)}</select></label>
-      <label className="block">Resource track<select name="trackId" value={form.trackId} onChange={change} className={input}><option value="">All Nano students</option>{tracks.data?.content.filter(t=>t.published).map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></label>
+      <label className="block">Resource track<select aria-label="Resource track" name="trackId" value={form.trackId} onChange={change} className={input}><option value="">All Nano students</option>{tracks.data?.content.filter(t=>t.published).map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></label>
       <p className="text-xs text-gray-400">Use only approved HTTPS links. Do not include private credentials or signed access tokens.</p>
       {error&&<p role="alert" className="text-rose-300">{error}</p>}<button type="submit" disabled={busy} className="px-4 py-2 bg-purple-600 rounded-lg">Create Resource Draft</button>
     </form>

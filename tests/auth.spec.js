@@ -205,7 +205,7 @@ test('Admin publishes a track and a Nano student enrolls and reads the lesson',a
     await page.reload();
     await expect(enrolled.getByRole('progressbar')).toHaveAttribute('aria-valuenow','100');
     await admin.getByRole('button',{name:'Refresh assessment tracks'}).click();
-    await admin.getByLabel('Assessment track').selectOption({label:title});
+    await admin.getByLabel('Assessment track',{exact:true}).selectOption({label:title});
     const quizTitle='Browser Java Basics '+Date.now();
     await admin.getByLabel('Assessment title').fill(quizTitle);
     await admin.getByLabel('Passing score (%)').fill('70');
@@ -245,7 +245,7 @@ test('Admin publishes a track and a Nano student enrolls and reads the lesson',a
     await admin.getByRole('button',{name:'Refresh resource tracks'}).click();
     await admin.getByLabel('Resource title').fill('Browser Java Reference');
     await admin.getByLabel('Resource URL (HTTPS)').fill('https://example.test/java-reference');
-    await admin.getByLabel('Resource track').selectOption({label:title});
+    await admin.getByLabel('Resource track',{exact:true}).selectOption({label:title});
     await admin.getByRole('button',{name:'Create Resource Draft'}).click();
     const resource=admin.getByTestId('nano-resource').filter({hasText:'Browser Java Reference'});
     await expect(resource).toContainText('Draft');
