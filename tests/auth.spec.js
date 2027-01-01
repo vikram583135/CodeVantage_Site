@@ -204,5 +204,28 @@ test('Admin publishes a track and a Nano student enrolls and reads the lesson',a
     await expect(enrolled.getByRole('progressbar')).toHaveAttribute('aria-valuenow','100');
     await page.reload();
     await expect(enrolled.getByRole('progressbar')).toHaveAttribute('aria-valuenow','100');
+    await admin.getByRole('button',{name:'Refresh assessment tracks'}).click();
+    await admin.getByLabel('Assessment track').selectOption({label:title});
+    const quizTitle='Browser Java Basics '+Date.now();
+    await admin.getByLabel('Assessment title').fill(quizTitle);
+    await admin.getByLabel('Passing score (%)').fill('70');
+    await admin.getByRole('button',{name:'Create Draft Assessment'}).click();
+    const quiz=admin.getByTestId('admin-quiz').filter({hasText:quizTitle});
+    await expect(quiz).toContainText('Draft');
+    await quiz.getByLabel('Question prompt').fill('What executes Java bytecode?');
+    for(const [i,value] of ['CPU','JVM','HTML','CSS'].entries())await quiz.getByLabel('Option '+(i+1),{exact:true}).fill(value);
+    await quiz.getByLabel('Correct option').selectOption('1');
+    await quiz.getByRole('button',{name:'Add Question'}).click();
+    await expect(quiz).toContainText('What executes Java bytecode?');
+    await quiz.getByRole('button',{name:'Publish Assessment'}).click();
+    await expect(quiz).toContainText('Published');
+    await page.getByRole('button',{name:'Refresh assessments'}).click();
+    const studentQuiz=page.getByTestId('student-quiz').filter({hasText:quizTitle});
+    await studentQuiz.getByRole('button',{name:'Start Assessment'}).click();
+    const taking=page.getByTestId('quiz-taking');
+    await taking.getByRole('radio',{name:'JVM',exact:true}).check();
+    await taking.getByRole('button',{name:'Submit Assessment'}).click();
+    await expect(taking).toContainText('100% — Passed');
+    await expect(studentQuiz).toContainText('100% · Passed');
   }finally{await admin.close();}
 });

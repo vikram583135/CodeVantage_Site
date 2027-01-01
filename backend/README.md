@@ -124,7 +124,7 @@ The Nano branch replaces demo academy tracks with real database-backed content. 
 - GET /api/nano/learning/tracks: student's own enrolled tracks.
 - GET /api/nano/learning/lessons/{id}: only a student enrolled in the lesson's published track can read its body.
 
-Real persisted lesson completion and progress are now implemented; quizzes, certificate generation, curated resources and internships are upcoming Nano chunks. No paid-course transactions in this release.
+Real persisted lesson completion and progress are now implemented; quizzes and server-graded assessment attempts are implemented; certificate generation, curated resources and internships are upcoming Nano chunks. No paid-course transactions in this release.
 
 ## Nano lesson progress
 
@@ -133,6 +133,18 @@ Real persisted lesson completion and progress are now implemented; quizzes, cert
 - GET /api/admin/learning/progress: paginated student enrollment and completion summary for admins.
 
 Progress is computed from completed lesson records, not from client-submitted percentages. Completion is a student self-report; assessment and certification remain separate.
+
+## Nano assessments
+
+Admins create assessments for published tracks, add up to 50 four-option questions and publish them. Published questions are immutable. Only enrolled students see published quizzes; correct answers are never delivered to the student.
+
+- GET/POST /api/admin/learning/quizzes: list and draft (trackId, title, passPercent).
+- POST /api/admin/learning/quizzes/{id}/questions: prompt, exactly four distinct options, correctIndex (0–3).
+- POST /api/admin/learning/quizzes/{id}/publish.
+- GET /api/nano/learning/quizzes and /api/nano/learning/quizzes/{id}: eligible quizzes, recent attempts and questions without answer keys.
+- POST /api/nano/learning/quizzes/{id}/attempts: submissionId (UUID) and answer map {questionId: optionIndex}. The server validates all questions, calculates score, stores the attempt and returns pass status. Repeated submission IDs return the same attempt.
+
+No proctoring or timed exam is implied; additional abuse controls and assessment policy are production gates.
 
 ## Production gates
 
