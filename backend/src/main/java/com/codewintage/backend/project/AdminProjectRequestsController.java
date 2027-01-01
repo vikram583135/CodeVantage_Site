@@ -1,5 +1,8 @@
 package com.codewintage.backend.project;
 
+import com.codewintage.backend.account.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.util.UUID;
@@ -10,14 +13,23 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/admin/project-requests")
 public class AdminProjectRequestsController {
     private final ProjectRequestService requests;
-    public AdminProjectRequestsController(ProjectRequestService requests) { this.requests = requests; }
+    private final AccountRepository accounts;
+    public AdminProjectRequestsController(ProjectRequestService requests, AccountRepository accounts) {
+        this.requests = requests;
+        this.accounts = accounts;
+    }
+
+    public record AdminRequestView(ProjectRequestView request, AccountView owner) {}
 
     public record ReviewRequest(@NotNull RequestStatus status, @Size(max=1000) String reviewNotes) {}
 
     @GetMapping
-    public Page<ProjectRequestView> list(@RequestParam(defaultValue="0") int page,
+    public Page<AdminRequestView> list(@RequestParam(defaultValue="0") int page,
         @RequestParam(defaultValue="20") int size) {
-        return requests.listAll(page, size);
+        var result = requests.listAll(page, size);
+        var owners = accounts.findAllById(result.getContent().stream().map(ProjectRequestView::ownerId).toList())
+            .stream().collect(Collectors.toMap(Account::getId, Function.identity()));
+        return result.map(request -> new AdminRequestView(request, AccountView.from(owners.get(request.ownerId()))));
     }
 
     @PostMapping("/{id}/review")
