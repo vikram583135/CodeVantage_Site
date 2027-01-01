@@ -29,7 +29,7 @@ test('Nano signup, session persistence, role guard, logout and wrong password', 
   await expect(page.getByRole('alert')).toHaveText(/Invalid credentials/);
 });
 
-test('Pro signup uses database profile and cannot access student portal', async ({ page }) => {
+test('Pro signup, project submission, admin review, and role boundary', async ({ page, browser }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('http://127.0.0.1:5173/');
   await page.getByRole('button', { name: 'Get Started', exact: true }).first().click();
@@ -41,6 +41,37 @@ test('Pro signup uses database profile and cannot access student portal', async 
   await page.getByRole('button', { name: 'Join Pro Client Tier' }).click();
   await expect(page).toHaveURL(/client-portal$/);
   await expect(page.getByRole('heading', { name: 'Test Company' })).toBeVisible();
+  const title = 'Software request ' + Date.now();
+  await page.getByLabel('Project title').fill(title);
+  await page.getByLabel('Project description').fill('Build a customer dashboard.');
+  await page.getByLabel('Budget in INR (optional)').fill('50000');
+  await page.getByRole('button', { name: 'Submit Project Request' }).click();
+  const card = page.getByTestId('project-request').filter({ hasText: title });
+  await expect(card).toContainText('Submitted');
+  await page.reload();
+  await expect(card).toContainText('Build a customer dashboard.');
+
+  const admin = await browser.newPage({ reducedMotion: 'reduce' });
+  try {
+    await admin.goto('http://127.0.0.1:5173/');
+    await admin.getByRole('button', { name: 'Sign In', exact: true }).first().click();
+    await admin.getByLabel('Email Address').fill('ci-admin@example.test');
+    await admin.getByLabel('Password', { exact: true }).fill('ci-admin-integration-password');
+    await admin.locator('form').getByRole('button', { name: 'Sign In', exact: true }).click();
+    await expect(admin).toHaveURL(/admin$/);
+    const reviewCard = admin.getByTestId('project-request').filter({ hasText: title });
+    await expect(reviewCard).toContainText('Test Company');
+    await reviewCard.getByRole('button', { name: 'Start Review' }).click();
+    await expect(reviewCard).toContainText('Under review');
+    await reviewCard.getByLabel('Feedback visible to client').fill('Discovery call next.');
+    await reviewCard.getByRole('button', { name: 'Accept Request' }).click();
+    await expect(reviewCard).toContainText('Accepted');
+    await page.getByRole('button', { name: 'Refresh', exact: true }).click();
+    await expect(card).toContainText('Accepted');
+    await expect(card).toContainText('Discovery call next.');
+  } finally {
+    await admin.close();
+  }
   await page.goto('http://127.0.0.1:5173/student-hub');
   await expect(page.getByRole('heading', { name: 'Access denied' })).toBeVisible();
 });
