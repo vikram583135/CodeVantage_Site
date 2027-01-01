@@ -35,14 +35,14 @@ Prioritize the working Pro portal before expanding the Nano learning platform.
 
 Verified baseline: **11 backend integration tests and 2 real Chromium scenarios passed** at chunk 5. This development branch is not production-ready.
 
-## Chunk 6 — Pro invoices and payment tracking (IN PROGRESS)
+## Chunk 6 — Pro invoices and payment tracking (COMPLETE)
 - [x] Add invoice/payment records linked to active projects and owners.
 - [x] Admin draft and explicit invoice issuance; clients see only their issued invoices.
 - [x] Manually record partial/full payments with amount, date, method and unique reference.
 - [x] Compute precise paid amount, balance and status (draft, issued, partial, paid, overdue).
 - [x] Reject duplicate references, overpayments, payments to drafts and cross-client access.
 - [x] Admin and client dashboards with payment history.
-- [ ] Verify PostgreSQL integration tests and Chromium workflow; record final CI evidence.
+- [x] PostgreSQL, React build and Chromium workflow verified: [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53128760244). 12 backend tests and 2 browser scenarios passed.
 
 Internal bookkeeping only: no live payment gateway, money transfer, automatic payment verification, refunds or statutory tax invoice. Select an approved provider and define requirements before adding live processing, signed webhooks, reconciliation or compliant invoices.
 
@@ -94,4 +94,4 @@ Pro definition of done: real registration → request → admin acceptance → p
 5. Update this document after every chunk and list the next action.
 6. Do not expose secrets, turn on real payments, or deploy/merge prematurely.
 
-**Immediate next action:** finish verification of billing, then continue contracts, file sharing and deliverables.
+**Immediate next action:** implement contracts, file sharing and deliverables; then messaging and production gates.
