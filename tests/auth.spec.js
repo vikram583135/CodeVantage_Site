@@ -199,5 +199,10 @@ test('Admin publishes a track and a Nano student enrolls and reads the lesson',a
     await expect(enrolled).toBeVisible();
     await enrolled.getByRole('button',{name:'Java virtual machines'}).click();
     await expect(page.getByTestId('lesson-content')).toContainText('The JVM executes Java bytecode.');
+    await expect(enrolled.getByRole('progressbar')).toHaveAttribute('aria-valuenow','0');
+    await page.getByRole('button',{name:'Mark Lesson Complete'}).click();
+    await expect(enrolled.getByRole('progressbar')).toHaveAttribute('aria-valuenow','100');
+    await page.reload();
+    await expect(enrolled.getByRole('progressbar')).toHaveAttribute('aria-valuenow','100');
   }finally{await admin.close();}
 });

@@ -124,7 +124,15 @@ The Nano branch replaces demo academy tracks with real database-backed content. 
 - GET /api/nano/learning/tracks: student's own enrolled tracks.
 - GET /api/nano/learning/lessons/{id}: only a student enrolled in the lesson's published track can read its body.
 
-Progress, quizzes, certificate generation, curated resources and internships are upcoming Nano chunks. No paid-course transactions in this release.
+Real persisted lesson completion and progress are now implemented; quizzes, certificate generation, curated resources and internships are upcoming Nano chunks. No paid-course transactions in this release.
+
+## Nano lesson progress
+
+- GET /api/nano/learning/progress: enrolled tracks plus completed and total lesson counts, percentage, and completed lesson IDs.
+- POST /api/nano/learning/lessons/{id}/complete: idempotently mark a lesson complete, only for an authorized enrolled student.
+- GET /api/admin/learning/progress: paginated student enrollment and completion summary for admins.
+
+Progress is computed from completed lesson records, not from client-submitted percentages. Completion is a student self-report; assessment and certification remain separate.
 
 ## Production gates
 

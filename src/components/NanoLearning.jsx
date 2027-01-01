@@ -46,17 +46,22 @@ export function AcademyCatalog(){
   </section>;
 }
 export function StudentLearning(){
-  const state=useCatalog('/api/nano/learning/tracks');const [lesson,setLesson]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
-  const open=async id=>{setBusy(true);setError('');setLesson(null);try{setLesson(await apiRequest('/api/nano/learning/lessons/'+id));}catch(e){setError(e.message);}finally{setBusy(false);}};
+  const state=useCatalog('/api/nano/learning/progress');const [lesson,setLesson]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[completed,setCompleted]=useState(false);
+  const open=async (id,isComplete)=>{setBusy(true);setError('');setLesson(null);setCompleted(isComplete);try{setLesson(await apiRequest('/api/nano/learning/lessons/'+id));}catch(e){setError(e.message);}finally{setBusy(false);}};
+  const complete=async()=>{if(!lesson||busy||completed)return;setBusy(true);setError('');try{await authMutation('/api/nano/learning/lessons/'+lesson.id+'/complete');setCompleted(true);state.reload();}catch(e){setError(e.message);}finally{setBusy(false);}};
   return <section className="mb-8"><div className="flex items-center justify-between flex-wrap gap-3 mb-4"><h2 className="text-2xl font-bold">My learning tracks</h2><Link to="/academy" className="text-cyan-300">Browse academy</Link></div>
       {state.error&&<p role="alert" className="text-rose-300">{state.error}</p>}
       {!state.data&&!state.error&&<p role="status">Loading enrollments…</p>}
       {state.data&&state.data.content.length===0&&<p className="text-gray-400">You haven't enrolled in any tracks yet.</p>}
-      {state.data&&<div className="grid md:grid-cols-2 gap-5">{state.data.content.map(track=><article data-testid="enrolled-track" key={track.id} className="p-6 bg-gray-900 border border-gray-800 rounded-2xl"><TrackHeader track={track}/><Outline track={track} renderLesson={l=><button className="text-cyan-300 underline text-left" onClick={()=>open(l.id)}>{l.title}</button>}/></article>)}</div>}
+      {state.data&&<div className="grid md:grid-cols-2 gap-5">{state.data.content.map(({track,progress})=><article data-testid="enrolled-track" key={track.id} className="p-6 bg-gray-900 border border-gray-800 rounded-2xl"><TrackHeader track={track}/>
+        <div className="mt-4"><div className="flex justify-between text-sm text-gray-300 mb-2"><span>{progress.completedLessons} of {progress.totalLessons} lessons completed</span><strong>{progress.percentage}%</strong></div>
+        <div role="progressbar" aria-label="Learning progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percentage} className="h-3 rounded-full bg-gray-800 overflow-hidden"><div className="h-full bg-gradient-to-r from-purple-500 to-cyan-400" style={{width:progress.percentage+'%'}}/></div></div>
+        <Outline track={track} renderLesson={l=>{const done=progress.completedLessonIds.includes(l.id);return <button className="text-cyan-300 underline text-left" onClick={()=>open(l.id,done)}>{l.title}{done?' ✓':''}</button>;}}/></article>)}</div>}
       <Pages state={state}/>
-      {busy&&<p role="status" className="my-4">Loading lesson…</p>}
+      {busy&&!lesson&&<p role="status" className="my-4">Loading lesson…</p>}
       {error&&<p role="alert" className="text-rose-300 my-4">{error}</p>}
-      {lesson&&<article data-testid="lesson-content" className="p-6 mt-6 rounded-2xl bg-gray-900 border border-purple-700"><h2 className="text-2xl font-bold">{lesson.title}</h2><p className="text-gray-200 leading-relaxed whitespace-pre-wrap break-words mt-4">{lesson.body}</p><button onClick={()=>setLesson(null)} className="text-cyan-300 mt-4">Close lesson</button></article>}
+      {lesson&&<article data-testid="lesson-content" className="p-6 mt-6 rounded-2xl bg-gray-900 border border-purple-700"><h2 className="text-2xl font-bold">{lesson.title}</h2><p className="text-gray-200 leading-relaxed whitespace-pre-wrap break-words mt-4">{lesson.body}</p>
+        <div className="flex flex-wrap items-center gap-4 mt-5">{completed?<p role="status" className="text-emerald-300">Lesson completed</p>:<button disabled={busy} onClick={complete} className="px-4 py-2 rounded-xl bg-emerald-700">Mark Lesson Complete</button>}<button onClick={()=>setLesson(null)} className="text-cyan-300">Close lesson</button></div></article>}
   </section>;
 }
 function NewTrack({reload}){
@@ -97,9 +102,19 @@ function AdminTrack({track,reload}){
     {error&&<p role="alert" className="text-rose-300 mt-3">{error}</p>}
   </article>;
 }
+function AdminProgress(){
+  const state=useCatalog('/api/admin/learning/progress');
+  return <details className="mt-6 p-5 bg-gray-900 border border-gray-800 rounded-xl"><summary className="cursor-pointer text-lg font-bold">Student progress overview</summary>
+    <div className="mt-4"><button className="text-cyan-300 text-sm" onClick={state.reload}>Refresh progress</button>
+      {state.error&&<p role="alert" className="text-rose-300">{state.error}</p>}
+      {state.data&&<div className="overflow-x-auto mt-3"><table className="w-full text-left text-sm"><thead><tr>{['Student','Track','Lessons completed','Progress'].map(t=><th key={t} className="p-2">{t}</th>)}</tr></thead><tbody>
+      {state.data.content.map(row=><tr key={row.studentId+row.trackId} className="border-t border-gray-700"><td className="p-2">{row.name}<br/><span className="text-gray-400 text-xs">{row.email}</span></td><td className="p-2">{row.trackTitle}</td><td className="p-2">{row.completedLessons}/{row.totalLessons}</td><td className="p-2">{row.percentage}%</td></tr>)}
+      </tbody></table>{state.data.content.length===0&&<p>No enrollments yet.</p>}</div>}
+      <Pages state={state}/></div></details>;
+}
 export function AdminLearning(){
   const state=useCatalog('/api/admin/learning/tracks');
   return <section className="my-10"><h2 className="text-2xl font-bold mb-4">Nano learning management</h2><NewTrack reload={state.first}/>
   {state.error&&<p role="alert" className="text-rose-300 mt-3">{state.error}</p>}
-  {state.data&&<div className="grid lg:grid-cols-2 gap-5 mt-5">{state.data.content.map(t=><AdminTrack key={t.id} track={t} reload={state.reload}/>)}</div>}<Pages state={state}/></section>;
+  {state.data&&<div className="grid lg:grid-cols-2 gap-5 mt-5">{state.data.content.map(t=><AdminTrack key={t.id} track={t} reload={state.reload}/>)}</div>}<Pages state={state}/><AdminProgress/></section>;
 }

@@ -1,0 +1,49 @@
+package com.codewintage.backend;
+import com.codewintage.backend.account.*;
+import com.codewintage.backend.learning.*;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.*;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.web.servlet.MockMvc;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest @AutoConfigureMockMvc
+class LearningProgressTests {
+    @Autowired MockMvc mvc;@Autowired ObjectMapper json;@Autowired AccountService accounts;@Autowired LearningService learning;
+    record TestAccount(String email,MockHttpSession session){}
+    TestAccount account(Role role)throws Exception{
+        String email=UUID.randomUUID()+"@example.test",password="progress-test-password";
+        accounts.create("Progress Test",email,password,role,role==Role.PRO?"Test Company":null,null);
+        var result=mvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+            .content(json.writeValueAsString(Map.of("email",email,"password",password)))).andExpect(status().isOk()).andReturn();
+        return new TestAccount(email,(MockHttpSession)result.getRequest().getSession(false));
+    }
+    @Test void completionIsPrivateIdempotentAndCalculatesProgress()throws Exception{
+        var student=account(Role.NANO);var other=account(Role.NANO);var admin=account(Role.ADMIN);
+        var track=learning.create("Progress course","Two lessons","Java",LearningService.Level.BEGINNER);
+        var module=learning.addModule(track.id(),"Intro",null).modules().getFirst();
+        learning.addLesson(track.id(),module.id(),"First","First content");
+        var outline=learning.addLesson(track.id(),module.id(),"Second","Second content");
+        var lessons=outline.modules().getFirst().lessons();
+        learning.publish(track.id());learning.enroll(student.email(),track.id());
+        String path="/api/nano/learning/lessons/"+lessons.getFirst().id()+"/complete";
+        mvc.perform(post(path).session(other.session()).with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(post(path).session(student.session()).with(csrf())).andExpect(status().isOk())
+            .andExpect(jsonPath("$.percentage").value(50)).andExpect(jsonPath("$.completedLessons").value(1));
+        mvc.perform(post(path).session(student.session()).with(csrf())).andExpect(status().isOk()).andExpect(jsonPath("$.completedLessons").value(1));
+        mvc.perform(post("/api/nano/learning/lessons/"+lessons.get(1).id()+"/complete").session(student.session()).with(csrf()))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.percentage").value(100));
+        mvc.perform(get("/api/nano/learning/progress").session(student.session())).andExpect(status().isOk())
+            .andExpect(jsonPath("$.content[0].progress.percentage").value(100));
+        mvc.perform(get("/api/nano/learning/progress").session(other.session())).andExpect(status().isOk()).andExpect(jsonPath("$.content").isEmpty());
+        mvc.perform(get("/api/admin/learning/progress").session(student.session())).andExpect(status().isForbidden());
+        mvc.perform(get("/api/admin/learning/progress").session(admin.session())).andExpect(status().isOk()).andExpect(jsonPath("$.content").isArray());
+    }
+}
