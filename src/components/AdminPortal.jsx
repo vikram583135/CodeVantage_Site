@@ -4,11 +4,13 @@ import PortalGate from './PortalGate';
 import { AdminProjectRequests } from './ProjectRequests';
 import { AdminActiveProjects } from './ActiveProjects';
 import { AdminInvoices } from './Billing';
+import { AdminDocuments } from './ProjectDocuments';
 
 function Accounts() {
   const [page, setPage] = useState(0);
   const [projectRevision, setProjectRevision] = useState(0);
   const [invoiceRevision, setInvoiceRevision] = useState(0);
+  const [documentRevision, setDocumentRevision] = useState(0);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -40,8 +42,9 @@ function Accounts() {
       </div>
     </div>}
     <AdminProjectRequests onProjectStarted={() => setProjectRevision(n => n + 1)} />
-    <AdminActiveProjects revision={projectRevision} onInvoiceCreated={() => setInvoiceRevision(n => n + 1)} />
+    <AdminActiveProjects revision={projectRevision} onInvoiceCreated={() => setInvoiceRevision(n => n + 1)} onDocumentCreated={() => setDocumentRevision(n => n + 1)} />
     <AdminInvoices revision={invoiceRevision} />
+    <AdminDocuments revision={documentRevision} />
   </section>;
 }
 
