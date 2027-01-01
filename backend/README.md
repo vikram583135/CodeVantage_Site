@@ -1,6 +1,6 @@
 # CodeWINtage backend — Step 1
 
-A Java 25 / Spring Boot 3.5 Maven service alongside the existing React frontend. It includes PostgreSQL, JPA, validation, Spring Security, Actuator, Flyway database migrations and server-side user accounts. The frontend remains unchanged and its authentication is still a demo; do not use it with real customer credentials yet.
+A Java 25 / Spring Boot 3.5 Maven service alongside the existing React frontend. It includes PostgreSQL, JPA, validation, Spring Security, Actuator, Flyway database migrations and server-side user accounts. React now uses the backend session APIs. The business and learning portal modules are not yet connected, so this is still a development build.
 
 ## Run locally
 
@@ -50,4 +50,4 @@ Only a trusted server operator may create administrators. Set ADMIN_EMAIL and AD
 
 ## Production gates
 
-The frontend still uses mock auth and must be connected to these endpoints before customer use. Enable COOKIE_SECURE=true under HTTPS, configure reverse proxy, protect credentials, add rate limiting, account verification and password recovery, and complete security and deployment testing before merging for a production release.
+The frontend uses real session authentication. For local development run npm ci and npm run dev from the repository root while the backend is running. Vite proxies /api to port 8080. In production, use a same-origin HTTPS reverse proxy. Student learning progress and Pro project/payment modules are not implemented yet. Enable COOKIE_SECURE=true under HTTPS, configure reverse proxy, protect credentials, add rate limiting, account verification and password recovery, and complete security and deployment testing before merging for a production release.
