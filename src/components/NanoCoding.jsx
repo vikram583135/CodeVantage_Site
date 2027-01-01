@@ -158,7 +158,7 @@ function AdminDetail({detail,onChange,onClose}){
         <summary>Test {t.position} · {t.sample?'Sample':'Hidden'}</summary><div><span className="text-sm">Input</span><pre className="whitespace-pre-wrap break-words">{t.inputText||'(empty)'}</pre><span className="text-sm">Expected output</span><pre className="whitespace-pre-wrap break-words">{t.expectedOutput||'(empty)'}</pre>{isDraft&&<button disabled={busy} className="text-rose-300 text-sm mt-1" onClick={()=>action('/tests/'+t.id+'/remove')}>Remove test {t.position}</button>}</div>
       </details>)}</div>
       {isDraft&&<form onSubmit={add} className="space-y-2 mt-4 bg-gray-800/60 rounded-lg p-3"><h4 className="font-semibold">Add test case</h4>
-        <label>Visibility<select className={field} value={sample?'sample':'hidden'} onChange={e=>setSample(e.target.value==='sample')}><option value="sample">Sample</option><option value="hidden">Hidden</option></select></label>
+        <label>Visibility<select aria-label="Test visibility" className={field} value={sample?'sample':'hidden'} onChange={e=>setSample(e.target.value==='sample')}><option value="sample">Sample</option><option value="hidden">Hidden</option></select></label>
         <label className="block">Test input<textarea className={field+' font-mono'} maxLength={8192} value={input} onChange={e=>setInput(e.target.value)} rows={3}/></label>
         <label className="block">Expected test output<textarea className={field+' font-mono'} maxLength={8192} value={output} onChange={e=>setOutput(e.target.value)} rows={3}/></label>
         <button className={button} disabled={busy||detail.tests.length>=40}>Add coding test</button>

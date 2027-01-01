@@ -24,7 +24,7 @@ test('Admin publishes a coding problem and a student privately saves a solution 
     await admin.getByLabel('Expected test output',{exact:true}).fill('5');
     await admin.getByRole('button',{name:'Add coding test'}).click();
     await expect(admin.getByText('Test 1 · Sample')).toBeVisible();
-    await admin.getByLabel('Visibility',{exact:true}).selectOption('hidden');
+    await admin.getByLabel('Test visibility',{exact:true}).selectOption('hidden');
     await admin.getByLabel('Test input',{exact:true}).fill('hidden-input-check');
     await admin.getByLabel('Expected test output',{exact:true}).fill('hidden-output-check');
     await admin.getByRole('button',{name:'Add coding test'}).click();
