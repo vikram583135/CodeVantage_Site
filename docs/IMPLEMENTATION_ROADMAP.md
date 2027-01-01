@@ -62,10 +62,13 @@ Internal bookkeeping only: no live payment gateway, money transfer, automatic pa
 - [ ] Email notifications only after provider, preferences, consent and credential handling are agreed.
 - [x] Access isolation, delivery and notification read state verified: [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53130663392), 14 backend and 2 browser scenarios.
 
-## Chunk 9 — Production hardening and release (IN PROGRESS)
-- [ ] Account verification/recovery; authentication throttling; audit trail; admin/team provisioning; security review.
-- [ ] HTTPS, secure cookies (COOKIE_SECURE=true), same-origin reverse proxy, production secrets, restricted database network.
-- [ ] Migration/rollback strategy, automated backups and demonstrated restoration.
+## Chunk 9 — Production hardening (CODE VERIFIED; STAGING AND RELEASE PENDING)
+- [x] Account verification/recovery code, database authentication throttles, session revocation, security audit records, admin bootstrap and fail-closed scanner integration. Mocked email and scanner policy tests passed.
+- [ ] Production security review, real SMTP/scanner verification, team/MFA policy, additional edge limits and retention operations.
+- [x] Docker deployment template, secured production profile, same-origin HTTPS reverse proxy configuration and secret placeholders. Docker Compose configuration and both image builds passed.
+- [ ] Verify actual AWS staging HTTPS, DNS, secure cookies, secrets, scanner and restricted network.
+- [x] Backup and staging restore-drill scripts documented.
+- [ ] Configure scheduled encrypted off-host backups and demonstrate restoration.
 - [ ] Health/readiness checks, structured logging, monitoring and error handling.
 - [ ] Dependency/security scan, accessibility, mobile responsiveness, privacy and retention review, performance optimization.
 - [ ] Remove demo-only claims and unfinished buttons before customer use; ensure displays are truthful.
@@ -96,4 +99,6 @@ Pro definition of done: real registration → request → admin acceptance → p
 5. Update this document after every chunk and list the next action.
 6. Do not expose secrets, turn on real payments, or deploy/merge prematurely.
 
-**Immediate next action:** verify account lifecycle and production deployment template; configure staging and satisfy release gates.
+**Pro implementation checkpoint:** [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53131234464) — 18 backend tests, 2 Chromium scenarios, React production build, Compose validation and both Docker image builds. Master and production are unchanged. [AWS and self-deployment instructions](PRODUCTION_RELEASE.md). Real staging, provider configuration and release gates remain the owner's responsibility.
+
+**Immediate next action:** begin Nano learning catalog and enrollment on `feature/nano-learning`, preserving this verified Pro branch for independent deployment.
