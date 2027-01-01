@@ -134,13 +134,13 @@ const Reviews = () => {
       <div className="text-center max-w-3xl mx-auto mb-16">
         <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 mb-4">
           <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-          Verified Public Reviews & Ratings
+          Sample Reviews & Ratings
         </span>
         <h1 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4">
           Trusted by Students & Tech Clients Alike
         </h1>
         <p className="text-gray-400 text-base md:text-lg">
-          Read genuine feedback from students who cleared their university vivas and business clients who launched their software products with codeWINtage.
+          Illustrative examples of the upcoming review feature. These are not verified customer reviews.
         </p>
       </div>
 
@@ -153,7 +153,7 @@ const Reviews = () => {
               <Star key={i} className="w-5 h-5 fill-amber-400" />
             ))}
           </div>
-          <div className="text-xs text-gray-400">Based on 280+ verified reviews</div>
+          <div className="text-xs text-gray-400">Illustrative rating, not a live metric</div>
         </div>
 
         <div className="p-8 rounded-3xl bg-gray-900/60 border border-gray-800 backdrop-blur-xl flex flex-col justify-center">
@@ -188,17 +188,11 @@ const Reviews = () => {
             Share your experience to help other students and businesses.
           </p>
           <button
-            onClick={() => {
-              if (!user) {
-                openAuthModal('login');
-              } else {
-                setIsModalOpen(true);
-              }
-            }}
+            disabled
             className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-white font-bold text-xs shadow-lg transition-all flex items-center gap-2"
           >
             <MessageSquarePlus className="w-4 h-4" />
-            Leave Public Feedback
+            Reviews coming soon
           </button>
         </div>
       </div>
@@ -239,7 +233,7 @@ const Reviews = () => {
                 <div>
                   <div className="flex items-center gap-1.5">
                     <h4 className="font-bold text-white text-base">{rev.author}</h4>
-                    <CheckCircle2 className="w-4 h-4 text-cyan-400" title="Verified Member" />
+                    <CheckCircle2 className="w-4 h-4 text-cyan-400" title="Sample Member" />
                   </div>
                   <div className="text-xs text-gray-400">{rev.role}</div>
                   <div className="text-[11px] text-purple-300">{rev.college}</div>
@@ -277,7 +271,7 @@ const Reviews = () => {
 
             {/* Helpful Counter */}
             <div className="pt-4 border-t border-gray-800 flex items-center justify-between text-xs text-gray-400">
-              <span className="text-[11px] text-gray-500">Verified Experience</span>
+              <span className="text-[11px] text-gray-500">Sample experience</span>
               <button
                 onClick={() => handleHelpful(rev.id)}
                 className="hover:text-cyan-400 transition-colors flex items-center gap-1.5"
