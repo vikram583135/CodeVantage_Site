@@ -20,6 +20,7 @@ export async function apiRequest(path, options = {}) {
       401: 'Invalid credentials or session expired.',
       403: 'Access denied. Please refresh and try again.',
       409: path === '/api/auth/register' ? 'An account already exists for that email.' : 'The request has changed or this action is not permitted. Refresh and try again.',
+      413: 'The selected file is too large.',
       429: 'Too many requests. Please wait and try again.'
     }[response.status] || 'The server could not complete your request.';
     throw new ApiError(response.status, message);
@@ -38,4 +39,9 @@ export async function authMutation(path, body) {
     headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {})
   });
+}
+
+export async function authUpload(path, body) {
+  const csrf = await apiRequest('/api/auth/csrf');
+  return apiRequest(path, { method: 'POST', headers: { [csrf.headerName]: csrf.token }, body });
 }
