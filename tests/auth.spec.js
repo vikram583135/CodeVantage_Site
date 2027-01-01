@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.setTimeout(60000);
+test.setTimeout(120000);
 
 test('Nano signup, session persistence, role guard, logout and wrong password', async ({ page }) => {
   const email = 'nano-' + Date.now() + '@example.test';
@@ -69,6 +69,25 @@ test('Pro signup, project submission, admin review, and role boundary', async ({
     await page.getByRole('button', { name: 'Refresh', exact: true }).click();
     await expect(card).toContainText('Accepted');
     await expect(card).toContainText('Discovery call next.');
+    await reviewCard.getByRole('button', { name: 'Start Project' }).click();
+    await expect(reviewCard).toContainText('Project started');
+    const project = admin.getByTestId('active-project').filter({ hasText: title });
+    await expect(project).toBeVisible();
+    await project.getByLabel('Milestone title').fill('Design review');
+    await project.getByLabel('Milestone description').fill('Approve the initial screens.');
+    await project.getByRole('button', { name: 'Add Milestone' }).click();
+    const milestone = project.getByTestId('milestone').filter({ hasText: 'Design review' });
+    await expect(milestone).toContainText('To do');
+    await milestone.getByRole('button', { name: 'Start Milestone' }).click();
+    await expect(milestone).toContainText('In progress');
+    await milestone.getByLabel('Update notes (visible to client)').fill('Design approved.');
+    await milestone.getByRole('button', { name: 'Complete Milestone' }).click();
+    await expect(milestone).toContainText('Completed');
+    await expect(project.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+    await page.getByRole('button', { name: 'Refresh projects' }).click();
+    const clientProject = page.getByTestId('active-project').filter({ hasText: title });
+    await expect(clientProject.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+    await expect(clientProject).toContainText('Design approved.');
   } finally {
     await admin.close();
   }
