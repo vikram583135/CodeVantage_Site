@@ -1,10 +1,10 @@
 # CodeWINtage backend — Step 1
 
-A Java 17 / Spring Boot 3.5 Maven service alongside the existing React frontend. This step sets up PostgreSQL, JPA, validation, Spring Security and Actuator. The frontend remains unchanged and its authentication is still a demo; do not use it with real customer credentials yet.
+A Java 25 / Spring Boot 3.5 Maven service alongside the existing React frontend. This step sets up PostgreSQL, JPA, validation, Spring Security and Actuator. The frontend remains unchanged and its authentication is still a demo; do not use it with real customer credentials yet.
 
 ## Run locally
 
-Prerequisites: JDK 17, Maven 3.6.3+ and Docker Compose (or an existing PostgreSQL instance).
+Prerequisites: JDK 25, Maven 3.6.3+ and Docker Compose (or an existing PostgreSQL instance).
 
 From the repo root:
 
