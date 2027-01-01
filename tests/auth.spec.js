@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.setTimeout(120000);
+test.setTimeout(180000);
 
 test('Nano signup, session persistence, role guard, logout and wrong password', async ({ page }) => {
   const email = 'nano-' + Date.now() + '@example.test';
@@ -88,6 +88,27 @@ test('Pro signup, project submission, admin review, and role boundary', async ({
     const clientProject = page.getByTestId('active-project').filter({ hasText: title });
     await expect(clientProject.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
     await expect(clientProject).toContainText('Design approved.');
+    await project.getByText('Create invoice', { exact: true }).click();
+    await project.getByLabel('Invoice description').fill('Design invoice');
+    await project.getByLabel('Invoice amount (INR)').fill('1000.50');
+    const due = new Date(Date.now() + 7 * 86400000).toISOString().slice(0,10);
+    await project.getByLabel('Invoice due date').fill(due);
+    await project.getByRole('button', { name: 'Create Draft Invoice' }).click();
+    const invoice = admin.getByTestId('invoice').filter({ hasText: title });
+    await expect(invoice).toContainText('Draft');
+    await invoice.getByRole('button', { name: 'Issue Invoice' }).click();
+    await expect(invoice).toContainText('Issued');
+    await page.getByRole('button', { name: 'Refresh invoices' }).click();
+    const clientInvoice = page.getByTestId('invoice').filter({ hasText: title });
+    await expect(clientInvoice).toContainText('Design invoice');
+    await invoice.getByLabel('Payment amount (INR)').fill('400.25');
+    await invoice.getByLabel('Payment date').fill(new Date().toISOString().slice(0,10));
+    await invoice.getByLabel('Payment reference (not bank/card details)').fill('TEST-BROWSER-1');
+    await invoice.getByRole('button', { name: 'Record Payment' }).click();
+    await expect(invoice).toContainText('Partially paid');
+    await page.getByRole('button', { name: 'Refresh invoices' }).click();
+    await expect(clientInvoice).toContainText('Partially paid');
+    await expect(clientInvoice).toContainText('TEST-BROWSER-1');
   } finally {
     await admin.close();
   }
