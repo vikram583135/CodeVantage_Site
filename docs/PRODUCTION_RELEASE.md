@@ -5,12 +5,12 @@ This is a **deployment template, not an active production deployment**. Never me
 ## 1. Deployment instructions (self-hosted Docker Compose)
 
 1. Prepare a Linux server with Docker Engine and Compose v2, Git, and a domain you own. Point the DNS A/AAAA records to the server and allow TCP 80 and 443. Do not expose port 5432, 8080 or 3310.
-2. Clone and check out the tested feature branch for staging:
+2. Clone and check out the immutable tested Pro-only checkpoint for staging. The development branch now includes additional Nano work; use this exact commit for a Pro-only deployment:
 
 ```bash
 git clone https://github.com/vikram583135/CodeVantage_Site.git
 cd CodeVantage_Site
-git checkout feature/backend-foundation
+git checkout f1329a08b5c44987d1c1a5a3e6b7453982ece562
 cp deploy/production.env.example .env
 chmod 600 .env
 ```
