@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: codewintage-backend
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/codewintage}
+    username: ${DB_USER:codewintage}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+server:
+  port: ${PORT:8080}
+management:
+  endpoints:
+    web:
+      base-path: /api
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
