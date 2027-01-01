@@ -84,3 +84,15 @@ Use a single EC2 instance for the included Compose stack at first: Caddy serves 
 6. Later, if traffic, reliability or operational needs justify it, migrate PostgreSQL to Amazon RDS in private subnets with encrypted storage, restricted security groups and backups. Set DB_URL/DB_USER/DB_PASSWORD for RDS and revise the Compose configuration; do not simply remove the database container without a verified migration and rollback plan.
 
 **Automated verification:** [CI run 53131234464](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53131234464) passed 18 backend tests, two real browser scenarios, React production build, Docker Compose configuration validation and both container image builds. No AWS resources have been created, billed or deployed. Real AWS staging and production checks remain required.
+
+## 5. Full Pro + Nano staging candidate
+
+The Pro-only checkpoint is preserved above. If you want to stage **both** portals instead, use this verified combined implementation commit after cloning:
+
+```bash
+git checkout 152a13065412f5fcc1f7e7eedec0f734808751aa
+```
+
+Proceed with the same Docker Compose instructions and provide real staging configuration. [Combined CI run 53134328923](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53134328923) passed **23 backend tests, 3 browser scenarios, the React production build, Compose validation and both Docker image builds**.
+
+Exercise Nano admin authoring/publication, student enrollment, lessons and progress, assessments, certificate eligibility/public verification, curated resources, and internal opportunity review on staging. Use only synthetic data. Actual AWS TLS, SMTP delivery, malware scanning, backups, restoration and release approval have not been verified. The full candidate is ready for staging, not approved for production.

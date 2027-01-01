@@ -70,7 +70,8 @@ Internal bookkeeping only: no live payment gateway, money transfer, automatic pa
 - [ ] Verify actual AWS staging HTTPS, DNS, secure cookies, secrets, scanner and restricted network.
 - [x] Backup and staging restore-drill scripts documented.
 - [ ] Configure scheduled encrypted off-host backups and demonstrate restoration.
-- [ ] Health/readiness checks, structured logging, monitoring and error handling.
+- [x] Health and readiness endpoints include database and upload-scanner status; security audit records are implemented.
+- [ ] Configure live monitoring, alerts, structured-log retention and operational workflows on AWS.
 - [ ] Dependency/security scan, accessibility, mobile responsiveness, privacy and retention review, performance optimization.
 - [ ] Remove demo-only claims and unfinished buttons before customer use; ensure displays are truthful.
 - [ ] Staging end-to-end verification with synthetic data and deployment compatibility (Java 25, PostgreSQL 17, domain/TLS).
@@ -78,16 +79,14 @@ Internal bookkeeping only: no live payment gateway, money transfer, automatic pa
 
 Pro definition of done: real registration → request → admin acceptance → project → milestone tracking → billing → contracts/deliverables → communications, with access control and production gates verified.
 
-## Nano learning platform — shared development branch
+## Nano learning platform — all five MVP chunks verified
 - [x] Nano chunk 1: database-backed tracks, ordered modules, text lessons, admin draft/publish workflow, public catalog and student enrollment. [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53131830076): 19 backend tests, 3 Chromium scenarios and both Docker builds.
 - [x] Nano chunk 2: real learning progress, completion records and student/admin dashboards. [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53132564755): 20 backend and 3 browser tests plus Docker builds.
 - [x] Nano chunk 3: assessments, quizzes and grading. [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53133006366): 21 backend tests, 3 browser scenarios and Docker builds.
 - [x] Nano chunk 4: verifiable certificates. [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53133410708): 22 backend tests, 3 Chromium scenarios and both Docker builds.
-- [ ] Nano chunk 5: resource vault, draft editing/archival, internal opportunities and administrator-reviewed applications (implemented; CI pending).
-- [ ] Progress, quizzes, assessments, grading and completion history.
-- [ ] Verifiable certificates and internship applications if retained in scope.
-- [ ] Admin content management, moderation and learning operations.
-- [ ] End-to-end student, admin and authorization tests. Optional paid courses require separate payment decisions.
+- [x] Nano chunk 5: resource vault, draft editing/archival, internal opportunities and administrator-reviewed applications. [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53134328923): 23 backend tests, 3 Chromium scenarios, React build and both Docker builds.
+- [x] Student/admin authorization and end-to-end learning workflow verified.
+- [ ] Before customer launch: author genuine learning content and approved resources/opportunities, review privacy/retention policies and complete staging. Paid courses, external employer integrations, advanced moderation and proctored examinations are optional future scope.
 
 ## Marketing and performance
 - [ ] Accurate service/portfolio copy, genuine reviews and client case studies.
@@ -106,4 +105,6 @@ Pro definition of done: real registration → request → admin acceptance → p
 
 **Pro implementation checkpoint:** [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53131234464) — 18 backend tests, 2 Chromium scenarios, React production build, Compose validation and both Docker image builds. Master and production are unchanged. [AWS and self-deployment instructions](PRODUCTION_RELEASE.md). Real staging, provider configuration and release gates remain the owner's responsibility.
 
-**Immediate next action:** verify the final Nano resource and opportunity chunk on `feature/backend-foundation`. The tested catalog commit was fast-forwarded into this common development branch. The historical `feature/nano-learning` branch is retained unchanged; no separate branch is needed for future development. Deploy the immutable Pro-only checkpoint above for a Pro-only staging release.
+**Full Pro + Nano MVP checkpoint:** commit `152a13065412f5fcc1f7e7eedec0f734808751aa`. [Final passing CI](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53134328923). All planned Pro and Nano implementation chunks are complete and tested. Development remains on `feature/backend-foundation`; historical `feature/nano-learning` is retained unchanged. Master has not been merged or deployed.
+
+**Immediate next action:** owner deploys a synthetic-data AWS staging environment using [the deployment guide](PRODUCTION_RELEASE.md), chooses either the Pro-only or full checkpoint, and verifies real SMTP, TLS, scanner, backup restoration, security/privacy and release gates. Marketing/performance improvements and real learning content remain separate launch work. Merge only after actual production readiness is established.

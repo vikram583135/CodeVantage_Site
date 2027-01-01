@@ -52,7 +52,7 @@ Open `http://localhost:5173`. Vite proxies API requests to Spring Boot at port 8
 
 ## Branches and release status
 
-Development occurs on `feature/backend-foundation` for Pro and Nano. The verified Pro-only deployment snapshot is commit `f1329a08b5c44987d1c1a5a3e6b7453982ece562`. See the roadmap for latest Nano verification.
+Development occurs on `feature/backend-foundation` for Pro and Nano. The verified Pro-only deployment snapshot is commit `f1329a08b5c44987d1c1a5a3e6b7453982ece562`. The verified combined Pro + Nano MVP snapshot is commit `152a13065412f5fcc1f7e7eedec0f734808751aa`. Final CI passed 23 backend tests, three browser scenarios, the React build, Compose validation and both Docker image builds. See the roadmap and [CI evidence](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53134328923).
 
 The default branch is intentionally not changed until actual staging and production release gates are satisfied. Automated tests and image builds do not constitute a live AWS deployment. Configure real SMTP, domain/HTTPS, scanner, backups, monitoring, retention policies and staging verification before customer use.
 
