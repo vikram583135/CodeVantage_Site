@@ -68,4 +68,16 @@ class LearningProgressTests {
         mvc.perform(get("/api/nano/learning/activity").session(other.session())).andExpect(status().isOk()).andExpect(jsonPath("$.totalActivities").value(0));
         mvc.perform(get("/api/nano/learning/activity").session(pro.session())).andExpect(status().isForbidden());
     }
+
+    @Test void streaksUseCalendarDaysAndRespectGaps()throws Exception{
+        var student=account(Role.NANO);UUID id=accounts.profile(student.email()).id();
+        String path="/api/nano/learning/activity";
+        mvc.perform(post(path+"/timezone").session(student.session()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"timezone\":\"Not/AZone\"}")).andExpect(status().isBadRequest());
+        mvc.perform(post(path+"/timezone").session(student.session()).with(csrf()).contentType(MediaType.APPLICATION_JSON).content("{\"timezone\":\"UTC\"}")).andExpect(status().isOk());
+        var today=java.time.LocalDate.now(java.time.ZoneOffset.UTC);
+        for(int offset:new int[]{6,5,4,1,0}){
+            jdbc.update("insert into nano_activity(student_id,kind,source_id,occurred_at) values (?,'QUIZ',?,?)",id,UUID.randomUUID(),today.minusDays(offset).atTime(12,0).atOffset(java.time.ZoneOffset.UTC));
+        }
+        mvc.perform(get(path).session(student.session())).andExpect(status().isOk()).andExpect(jsonPath("$.currentStreak").value(2)).andExpect(jsonPath("$.longestStreak").value(3)).andExpect(jsonPath("$.activeDays").value(5));
+    }
 }

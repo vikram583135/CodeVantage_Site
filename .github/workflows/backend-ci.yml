@@ -2,9 +2,9 @@ name: Platform CI
 on:
   push:
     branches: ["feature/backend-foundation", "feature/nano-learning", "master"]
-    paths: ["backend/**", "src/**", "tests/**", "vite.config.js", "package*.json", "deploy/**", "compose.production.yml", ".dockerignore", ".github/workflows/backend-ci.yml"]
+    paths: ["backend/**", "judge/**", "src/**", "tests/**", "vite.config.js", "package*.json", "deploy/**", "compose.production.yml", ".dockerignore", ".github/workflows/backend-ci.yml"]
   pull_request:
-    paths: ["backend/**", "src/**", "tests/**", "vite.config.js", "package*.json", "deploy/**", "compose.production.yml", ".dockerignore", ".github/workflows/backend-ci.yml"]
+    paths: ["backend/**", "judge/**", "src/**", "tests/**", "vite.config.js", "package*.json", "deploy/**", "compose.production.yml", ".dockerignore", ".github/workflows/backend-ci.yml"]
 concurrency:
   group: backend-ci-${{ github.ref }}
   cancel-in-progress: true
@@ -54,7 +54,7 @@ jobs:
           done
           cat /tmp/codewintage-backend.log /tmp/codewintage-vite.log
           exit 1
-      - run: npx playwright test tests/auth.spec.js --workers=1 --reporter=line
+      - run: npx playwright test tests/auth.spec.js tests/coding.spec.js --workers=1 --reporter=line
       - name: Print server logs on failure
         if: failure()
         run: cat /tmp/codewintage-backend.log /tmp/codewintage-vite.log || true
@@ -73,3 +73,6 @@ jobs:
       - run: docker compose -f compose.production.yml config --quiet
       - run: docker build -t codewintage-backend:ci backend
       - run: docker build -t codewintage-web:ci -f deploy/Dockerfile .
+      - run: docker run --rm -e SITE_DOMAIN=staging.example.test --entrypoint caddy codewintage-web:ci validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - run: bash -n deploy/backup.example.sh && bash -n deploy/restore-drill.example.sh
+      - run: python3 -m unittest discover -s judge -p 'test_*.py' -v

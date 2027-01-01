@@ -43,3 +43,8 @@ app:
     enabled: false
   upload:
     scan-required: false
+  judge:
+    enabled: ${JUDGE_ENABLED:false}
+    isolation-verified: ${JUDGE_ISOLATION_VERIFIED:false}
+    worker-token: ${JUDGE_WORKER_TOKEN:}
+    runtime-version: ${JUDGE_RUNTIME_VERSION:java25-v1}

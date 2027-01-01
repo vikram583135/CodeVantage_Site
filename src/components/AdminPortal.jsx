@@ -7,6 +7,8 @@ import { AdminInvoices } from './Billing';
 import { AdminDocuments } from './ProjectDocuments';
 import { Notifications } from './ProjectCommunication';
 import { AdminLearning } from './NanoLearning';
+import { AdminJudgeQueue } from './NanoSubmissions';
+import { AdminCoding } from './NanoCoding';
 import { AdminAssessments } from './NanoAssessments';
 import { AdminCertificates } from './NanoCertificates';
 import { AdminResources, AdminOpportunities } from './NanoResources';
@@ -53,6 +55,8 @@ function Accounts() {
     <AdminDocuments revision={documentRevision} />
     <AdminLearning />
     <AdminAssessments />
+    <AdminCoding />
+    <AdminJudgeQueue />
     <AdminCertificates />
     <AdminResources />
     <AdminOpportunities />

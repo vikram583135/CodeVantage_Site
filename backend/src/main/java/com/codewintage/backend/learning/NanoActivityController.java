@@ -23,7 +23,7 @@ public class NanoActivityController {
     public record Activity(String timezone,LocalDate today,long activeDays,long totalActivities,int currentStreak,int longestStreak,List<Day> days){}
     @PostMapping("/timezone")
     Activity timezone(Authentication auth,@Valid @RequestBody ZoneInput input){
-        if(!ZoneId.getAvailableZoneIds().contains(input.timezone()))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Choose an IANA time zone");
+        if(!ZoneId.getAvailableZoneIds().contains(input.timezone())||!Boolean.TRUE.equals(jdbc.queryForObject("select exists(select 1 from pg_timezone_names where name=?)",Boolean.class,input.timezone())))throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Choose an IANA time zone");
         jdbc.update("update accounts set learning_timezone=? where id=?",input.timezone(),accounts.profile(auth.getName()).id());
         return own(auth);
     }

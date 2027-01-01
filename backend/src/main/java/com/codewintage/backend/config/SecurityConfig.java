@@ -1,6 +1,9 @@
 package com.codewintage.backend.config;
 
 import com.codewintage.backend.account.AccountService;
+import com.codewintage.backend.learning.coding.JudgeSettings;
+import com.codewintage.backend.learning.coding.JudgeTokenFilter;
+import org.springframework.core.annotation.Order;
 import com.codewintage.backend.auth.*;
 import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
@@ -45,7 +48,21 @@ public class SecurityConfig {
         return new HttpSessionCsrfTokenRepository();
     }
 
-    @Bean
+    @Bean @Order(1)
+    SecurityFilterChain judgeFilterChain(HttpSecurity http,JudgeSettings judge) throws Exception {
+        return http.securityMatcher("/api/judge/**")
+            .addFilterBefore(new JudgeTokenFilter(judge),AuthorizationFilter.class)
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .csrf(csrf -> csrf.disable())
+            .requestCache(cache -> cache.disable())
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.POST,"/api/judge/claim","/api/judge/result","/api/judge/renew").permitAll()
+                .requestMatchers(HttpMethod.GET,"/api/judge/health").permitAll()
+                .anyRequest().denyAll())
+            .build();
+    }
+
+    @Bean @Order(2)
     SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository contexts,
                                            CsrfTokenRepository csrfTokens, AccountService accounts, SecurityAudit audit) throws Exception {
         return http

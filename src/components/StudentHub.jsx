@@ -3,6 +3,7 @@ import {useAuth} from '../context/AuthContext';
 import PortalGate from './PortalGate';
 import NanoActivity from './NanoActivity';
 import {StudentLearning} from './NanoLearning';
+import {StudentCoding} from './NanoCoding';
 import {StudentAssessments} from './NanoAssessments';
 import {StudentCertificates} from './NanoCertificates';
 import {StudentResources,StudentOpportunities} from './NanoResources';
@@ -18,6 +19,7 @@ function StudentHome(){
     <NanoActivity/>
     <StudentLearning/>
     <StudentAssessments/>
+    <StudentCoding/>
     <StudentCertificates/>
     <StudentResources/>
     <StudentOpportunities/>

@@ -1,3 +1,9 @@
+x-logging: &bounded-logs
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   db:
     image: postgres:17
@@ -5,6 +11,8 @@ services:
       POSTGRES_DB: codewintage
       POSTGRES_USER: codewintage
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in an untracked environment file}
+    networks: [database]
+    logging: *bounded-logs
     volumes: [db_data:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U codewintage -d codewintage"]
@@ -14,10 +22,20 @@ services:
     restart: unless-stopped
   clamav:
     image: clamav/clamav:stable
+    # FreshClam needs update egress; the scanner listens only on a container network.
+    networks: [scan, scanner_updates]
+    logging: *bounded-logs
     volumes: [clamav_data:/var/lib/clamav]
     restart: unless-stopped
   backend:
     build: ./backend
+    networks: [app, database, scan, mail_egress]
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,mode=1777,size=256m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging: *bounded-logs
     environment:
       SPRING_PROFILES_ACTIVE: production
       DB_URL: jdbc:postgresql://db:5432/codewintage
@@ -30,6 +48,10 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:?Set SMTP_PASSWORD}
       APP_MAIL_FROM: ${APP_MAIL_FROM:?Set APP_MAIL_FROM}
       UPLOAD_SCANNER_HOST: clamav
+      JUDGE_ENABLED: ${JUDGE_ENABLED:-false}
+      JUDGE_ISOLATION_VERIFIED: ${JUDGE_ISOLATION_VERIFIED:-false}
+      JUDGE_WORKER_TOKEN: ${JUDGE_WORKER_TOKEN:-}
+      JUDGE_RUNTIME_VERSION: ${JUDGE_RUNTIME_VERSION:-java25-v1}
     depends_on:
       db: {condition: service_healthy}
       clamav: {condition: service_started}
@@ -38,6 +60,8 @@ services:
     build:
       context: .
       dockerfile: deploy/Dockerfile
+    networks: [edge, app]
+    logging: *bounded-logs
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN}
     ports: ["80:80","443:443"]
@@ -52,3 +76,16 @@ volumes:
   clamav_data:
   caddy_data:
   caddy_config:
+
+# Only Caddy publishes host ports. Egress networks are separate; a shared
+# internal network is not an untrusted-code sandbox.
+networks:
+  edge:
+  app:
+    internal: true
+  database:
+    internal: true
+  scan:
+    internal: true
+  scanner_updates:
+  mail_egress:
