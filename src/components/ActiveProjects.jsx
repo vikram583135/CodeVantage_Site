@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { apiRequest, authMutation } from '../api/auth';
+import { InvoiceCreator } from './Billing';
 
 const milestoneLabels = { TODO: 'To do', IN_PROGRESS: 'In progress', COMPLETED: 'Completed' };
 
@@ -79,7 +80,7 @@ function MilestoneForm({ project, reload }) {
   </form>;
 }
 
-function ProjectCard({ project, owner, editable, reload }) {
+function ProjectCard({ project, owner, editable, reload, onInvoiceCreated }) {
   return <article data-testid="active-project" className="p-6 bg-gray-900 border border-gray-800 rounded-2xl">
     <h3 className="text-xl font-bold text-white break-words">{project.title}</h3>
     {owner && <p className="text-cyan-300 text-sm mt-1">{owner.company || owner.name} · {owner.email}</p>}
@@ -92,10 +93,11 @@ function ProjectCard({ project, owner, editable, reload }) {
         : <Milestone key={milestone.id} milestone={milestone} />)}
     </div>
     {editable && <MilestoneForm project={project} reload={reload} />}
+    {editable && <InvoiceCreator project={project} onCreated={onInvoiceCreated} />}
   </article>;
 }
 
-function ActiveProjects({ admin = false, revision = 0 }) {
+function ActiveProjects({ admin = false, revision = 0, onInvoiceCreated }) {
   const path = admin ? '/api/admin/projects' : '/api/pro/projects';
   const [page, setPage] = useState(0);
   const [refresh, setRefresh] = useState(0);
@@ -119,7 +121,7 @@ function ActiveProjects({ admin = false, revision = 0 }) {
       <div className="grid lg:grid-cols-2 gap-4">
         {data.content.map(entry => {
           const project = admin ? entry.project : entry;
-          return <ProjectCard key={project.id} project={project} owner={admin ? entry.owner : null} editable={admin} reload={reload} />;
+          return <ProjectCard key={project.id} project={project} owner={admin ? entry.owner : null} editable={admin} reload={reload} onInvoiceCreated={onInvoiceCreated} />;
         })}
       </div>
       <div className="flex justify-between items-center text-sm mt-4">
@@ -132,4 +134,4 @@ function ActiveProjects({ admin = false, revision = 0 }) {
 }
 
 export function ClientActiveProjects() { return <ActiveProjects />; }
-export function AdminActiveProjects({ revision }) { return <ActiveProjects admin revision={revision} />; }
+export function AdminActiveProjects({ revision, onInvoiceCreated }) { return <ActiveProjects admin revision={revision} onInvoiceCreated={onInvoiceCreated} />; }
