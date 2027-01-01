@@ -46,7 +46,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Start Java backend and Vite
         run: |
-          java -jar backend/target/backend-0.1.0-SNAPSHOT.jar > /tmp/codewintage-backend.log 2>&1 &
+          SPRING_PROFILES_ACTIVE=bootstrap-admin ADMIN_EMAIL=ci-admin@example.test ADMIN_PASSWORD=ci-admin-integration-password java -jar backend/target/backend-0.1.0-SNAPSHOT.jar > /tmp/codewintage-backend.log 2>&1 &
           npm run dev -- --host 127.0.0.1 > /tmp/codewintage-vite.log 2>&1 &
           for i in $(seq 1 60); do
             if curl -fsS http://127.0.0.1:5173/api/health | grep -q UP; then exit 0; fi
