@@ -93,6 +93,13 @@ Admin publishes PDF, PNG or JPEG files (5 MB maximum) to active projects; matchi
 
 File-signature checks are not malware scanning. Production must add malware scanning/quarantine, retention/quota and private storage/backup controls before accepting real customer files.
 
+## Project messaging and in-app notifications
+
+- GET and POST /api/pro/projects/{id}/messages (owned project) or /api/admin/projects/{id}/messages (admin): paginated conversation; POST message body up to 3000 characters.
+- GET /api/{pro|admin}/notifications: only the signed-in account's inbox and unread count.
+- POST /api/{pro|admin}/notifications/{id}/read: mark only an owned notification read.
+- Notifications are recorded alongside successful request, project, milestone, invoice, payment, document and message mutations. Text is rendered as plain text. The portal polls every 30 seconds; no email, SMS or external messaging is sent.
+
 ## Production gates
 
-The frontend uses real session authentication. For local development run npm ci and npm run dev from the repository root while the backend is running. Vite proxies /api to port 8080. In production, use a same-origin HTTPS reverse proxy. Student learning progress and actual online payment processing are not implemented yet. The Pro portal supports requests, milestones, invoice bookkeeping, private contracts and deliverables. Enable COOKIE_SECURE=true under HTTPS, configure reverse proxy, protect credentials, add rate limiting, account verification and password recovery, and complete security and deployment testing before merging for a production release.
+The frontend uses real session authentication. For local development run npm ci and npm run dev from the repository root while the backend is running. Vite proxies /api to port 8080. In production, use a same-origin HTTPS reverse proxy. Student learning progress and actual online payment processing are not implemented yet. The Pro portal supports requests, milestones, invoice bookkeeping, private contracts and deliverables, and project communications. Enable COOKIE_SECURE=true under HTTPS, configure reverse proxy, protect credentials, add rate limiting, account verification and password recovery, and complete security and deployment testing before merging for a production release.

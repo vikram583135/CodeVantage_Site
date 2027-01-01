@@ -2,7 +2,7 @@ import { test, expect as baseExpect } from '@playwright/test';
 
 const expect = baseExpect.configure({ timeout: 30000 });
 
-test.setTimeout(240000);
+test.setTimeout(300000);
 
 test('Nano signup, session persistence, role guard, logout and wrong password', async ({ page }) => {
   const email = 'nano-' + Date.now() + '@example.test';
@@ -130,6 +130,25 @@ test('Pro signup, project submission, admin review, and role boundary', async ({
     await clientDocument.getByLabel('Acknowledgement feedback (optional)').fill('Received revised design.');
     await clientDocument.getByRole('button', {name:'Acknowledge Receipt'}).click();
     await expect(clientDocument).toContainText('Received revised design.');
+    await clientProject.getByText('Project conversation',{exact:true}).click();
+    const clientChat=clientProject.getByTestId('project-messaging');
+    await clientChat.getByLabel('Project message').fill('Could we schedule a review?');
+    await clientChat.getByRole('button',{name:'Send Message'}).click();
+    await expect(clientChat).toContainText('Could we schedule a review?');
+    await project.getByText('Project conversation',{exact:true}).click();
+    const adminChat=project.getByTestId('project-messaging');
+    await expect(adminChat).toContainText('Could we schedule a review?');
+    await adminChat.getByLabel('Project message').fill('Yes, we can arrange a review.');
+    await adminChat.getByRole('button',{name:'Send Message'}).click();
+    await clientChat.getByRole('button',{name:'Refresh messages'}).click();
+    await expect(clientChat).toContainText('Yes, we can arrange a review.');
+    const notifications=page.getByTestId('notifications');
+    await notifications.locator('summary').click();
+    await notifications.getByRole('button',{name:'Refresh notifications'}).click();
+    const messageNotice=notifications.locator('li').filter({hasText:'New message from the project team'});
+    await expect(messageNotice).toBeVisible();
+    await messageNotice.getByRole('button',{name:'Mark read'}).click();
+    await expect(messageNotice.getByRole('button',{name:'Mark read'})).toHaveCount(0);
   } finally {
     await admin.close();
   }

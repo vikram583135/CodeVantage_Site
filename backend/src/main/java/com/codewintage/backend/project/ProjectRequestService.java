@@ -1,5 +1,7 @@
 package com.codewintage.backend.project;
 
+import com.codewintage.backend.communication.NotificationService;
+
 import com.codewintage.backend.account.AccountService;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -9,15 +11,18 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class ProjectRequestService {
     private final ProjectRequestRepository requests;
     private final AccountService accounts;
-    public ProjectRequestService(ProjectRequestRepository requests, AccountService accounts) {
+    private final NotificationService notifications;
+    public ProjectRequestService(ProjectRequestRepository requests, AccountService accounts, NotificationService notifications) {
         this.requests = requests;
         this.accounts = accounts;
+        this.notifications = notifications;
     }
 
     private UUID owner(String email) { return accounts.profile(email).id(); }
@@ -26,8 +31,11 @@ public class ProjectRequestService {
             Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
     }
 
+    @Transactional
     public ProjectRequestView submit(String email, String title, String description, Long budget, LocalDate target) {
-        return ProjectRequestView.from(requests.saveAndFlush(new ProjectRequest(owner(email), title, description, budget, target)));
+        var request = requests.saveAndFlush(new ProjectRequest(owner(email), title, description, budget, target));
+        notifications.toAdmins(null,"REQUEST_SUBMITTED","A client submitted a software request",request.getOwnerId());
+        return ProjectRequestView.from(request);
     }
 
     public Page<ProjectRequestView> listOwn(String email, int page, int size) {
@@ -43,6 +51,7 @@ public class ProjectRequestService {
         return requests.findAll(page(page, size)).map(ProjectRequestView::from);
     }
 
+    @Transactional
     public ProjectRequestView review(UUID id, RequestStatus next, String notes) {
         var request = requests.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (!request.getStatus().permits(next)) {
@@ -53,7 +62,9 @@ public class ProjectRequestService {
         }
         request.review(next, notes);
         try {
-            return ProjectRequestView.from(requests.saveAndFlush(request));
+            var saved = requests.saveAndFlush(request);
+            notifications.toUser(saved.getOwnerId(),null,"REQUEST_REVIEWED","Your software request status was updated");
+            return ProjectRequestView.from(saved);
         } catch (OptimisticLockingFailureException ex) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Request changed; refresh before reviewing again");
         }

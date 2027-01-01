@@ -1,4 +1,6 @@
 package com.codewintage.backend.document;
+
+import com.codewintage.backend.communication.NotificationService;
 import com.codewintage.backend.account.AccountService;
 import com.codewintage.backend.project.*;
 import java.io.IOException;
@@ -24,9 +26,10 @@ public class DocumentService {
     private final ActiveProjectRepository projects;
     private final AccountService accounts;
     private final JdbcTemplate jdbc;
+    private final NotificationService notifications;
     @PersistenceContext private EntityManager entityManager;
-    public DocumentService(DocumentSeriesRepository series,DocumentVersionRepository versions,ActiveProjectRepository projects,AccountService accounts,JdbcTemplate jdbc){
-        this.series=series;this.versions=versions;this.projects=projects;this.accounts=accounts;this.jdbc=jdbc;
+    public DocumentService(DocumentSeriesRepository series,DocumentVersionRepository versions,ActiveProjectRepository projects,AccountService accounts,JdbcTemplate jdbc,NotificationService notifications){
+        this.series=series;this.versions=versions;this.projects=projects;this.accounts=accounts;this.jdbc=jdbc;this.notifications=notifications;
     }
     public record VersionView(UUID id,int revision,String filename,String mediaType,long sizeBytes,String sha256,Instant uploadedAt,Instant acknowledgedAt,String feedback){}
     public record SeriesView(UUID id,UUID projectId,UUID ownerId,String title,DocumentSeries.Kind kind,Instant createdAt,List<VersionView> versions){}
@@ -64,13 +67,17 @@ public class DocumentService {
         var u=validate(file);
         if(title==null||title.isBlank()||title.length()>160||kind==null)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Document title and type required");
         var project=projects.findById(projectId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
-        return save(series.saveAndFlush(new DocumentSeries(project,title,kind)),1,u,admin);
+        var fileVersion=save(series.saveAndFlush(new DocumentSeries(project,title,kind)),1,u,admin);
+        notifications.toUser(project.getOwnerId(),projectId,"DOCUMENT_PUBLISHED","A project document is available");
+        return fileVersion;
     }
     @Transactional
     public VersionView revise(UUID id,MultipartFile file,String admin){
         var u=validate(file);var d=series.lockById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
         int next=versions.findFirstBySeriesIdOrderByRevisionDesc(id).map(v->v.getRevision()+1).orElse(1);
-        return save(d,next,u,admin);
+        var fileVersion=save(d,next,u,admin);
+        notifications.toUser(d.getOwnerId(),d.getProjectId(),"DOCUMENT_REVISED","A new document revision is available");
+        return fileVersion;
     }
     public Page<SeriesView> own(String email,int p,int s){return views(series.findByOwnerId(accounts.profile(email).id(),page(p,s)));}
     public Page<SeriesView> all(int p,int s){return views(series.findAll(page(p,s)));}
@@ -93,6 +100,10 @@ public class DocumentService {
         var v=versions.findFirstBySeriesIdOrderByRevisionDesc(initial.getSeriesId()).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
         entityManager.refresh(v);
         if(!v.getId().equals(id)||v.getAcknowledgedAt()!=null)throw new ResponseStatusException(HttpStatus.CONFLICT,"Only the unacknowledged latest revision may be acknowledged");
-        v.acknowledge(feedback);return version(versions.saveAndFlush(v));
+        v.acknowledge(feedback);
+        var saved=versions.saveAndFlush(v);
+        var d=series.findById(v.getSeriesId()).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
+        notifications.toAdmins(d.getProjectId(),"DOCUMENT_ACKNOWLEDGED","A client acknowledged a document",d.getOwnerId());
+        return version(saved);
     }
 }

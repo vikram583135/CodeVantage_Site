@@ -1,5 +1,7 @@
 package com.codewintage.backend.billing;
 
+import com.codewintage.backend.communication.NotificationService;
+
 import com.codewintage.backend.account.*;
 import com.codewintage.backend.project.*;
 import java.math.BigDecimal;
@@ -18,9 +20,10 @@ public class BillingService {
     private final PaymentRepository payments;
     private final ActiveProjectRepository projects;
     private final AccountService accounts;
+    private final NotificationService notifications;
 
-    public BillingService(InvoiceRepository invoices, PaymentRepository payments, ActiveProjectRepository projects, AccountService accounts) {
-        this.invoices=invoices; this.payments=payments; this.projects=projects; this.accounts=accounts;
+    public BillingService(InvoiceRepository invoices, PaymentRepository payments, ActiveProjectRepository projects, AccountService accounts, NotificationService notifications) {
+        this.invoices=invoices; this.payments=payments; this.projects=projects; this.accounts=accounts;this.notifications=notifications;
     }
     public record PaymentView(UUID id, BigDecimal amount, InvoicePayment.Method method, LocalDate paymentDate, String reference) {}
     public record InvoiceView(UUID id, UUID projectId, UUID ownerId, String invoiceNumber, String description, BigDecimal amount,
@@ -52,7 +55,9 @@ public class BillingService {
         var invoice=invoices.lockById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
         if(invoice.isIssued()) throw new ResponseStatusException(HttpStatus.CONFLICT,"Already issued");
         invoice.issue();
-        return view(invoices.saveAndFlush(invoice),List.of());
+        var saved=invoices.saveAndFlush(invoice);
+        notifications.toUser(saved.getOwnerId(),saved.getProjectId(),"INVOICE_ISSUED","A project invoice has been issued");
+        return view(saved,List.of());
     }
     @Transactional
     public InvoiceView recordPayment(UUID id,String adminEmail,BigDecimal amount,InvoicePayment.Method method,LocalDate paymentDate,String reference) {
@@ -64,7 +69,9 @@ public class BillingService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Payment exceeds unpaid balance");
         payments.saveAndFlush(new InvoicePayment(id,accounts.profile(adminEmail).id(),amount.setScale(2),method,paymentDate,reference));
         invoice.addPayment(amount.setScale(2));
-        return view(invoices.saveAndFlush(invoice),payments.findByInvoiceIdOrderByCreatedAtAsc(id));
+        var saved=invoices.saveAndFlush(invoice);
+        notifications.toUser(saved.getOwnerId(),saved.getProjectId(),"PAYMENT_RECORDED","A payment was recorded on your invoice");
+        return view(saved,payments.findByInvoiceIdOrderByCreatedAtAsc(id));
     }
     public Page<InvoiceView> all(int page,int size) { return views(invoices.findAll(pagination(page,size))); }
     public Page<InvoiceView> own(String email,int page,int size) {

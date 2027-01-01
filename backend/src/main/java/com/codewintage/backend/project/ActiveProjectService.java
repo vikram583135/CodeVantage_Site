@@ -1,5 +1,7 @@
 package com.codewintage.backend.project;
 
+import com.codewintage.backend.communication.NotificationService;
+
 import com.codewintage.backend.account.AccountService;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -11,6 +13,7 @@ import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
@@ -19,13 +22,15 @@ public class ActiveProjectService {
     private final ProjectMilestoneRepository milestones;
     private final ProjectRequestRepository requests;
     private final AccountService accounts;
+    private final NotificationService notifications;
 
     public ActiveProjectService(ActiveProjectRepository projects, ProjectMilestoneRepository milestones,
-        ProjectRequestRepository requests, AccountService accounts) {
+        ProjectRequestRepository requests, AccountService accounts, NotificationService notifications) {
         this.projects = projects;
         this.milestones = milestones;
         this.requests = requests;
         this.accounts = accounts;
+        this.notifications = notifications;
     }
 
     public record MilestoneView(UUID id, String title, String description, LocalDate targetDate,
@@ -58,6 +63,7 @@ public class ActiveProjectService {
         return result.map(project -> view(project, grouped.getOrDefault(project.getId(), List.of())));
     }
 
+    @Transactional
     public ProjectView start(UUID requestId) {
         var request = requests.findById(requestId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (request.getStatus() != RequestStatus.ACCEPTED)
@@ -65,7 +71,9 @@ public class ActiveProjectService {
         if (projects.findByRequestId(requestId).isPresent())
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Project already started");
         try {
-            return view(projects.saveAndFlush(new ActiveProject(request)), List.of());
+            var project = projects.saveAndFlush(new ActiveProject(request));
+            notifications.toUser(project.getOwnerId(),project.getId(),"PROJECT_STARTED","Your accepted request is now an active project");
+            return view(project,List.of());
         } catch (DataIntegrityViolationException ex) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Project already started");
         }
@@ -85,18 +93,25 @@ public class ActiveProjectService {
         return views(projects.findAll(page(number, size)));
     }
 
+    @Transactional
     public MilestoneView addMilestone(UUID id, String title, String description, LocalDate targetDate) {
-        if (!projects.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        return MilestoneView.from(milestones.saveAndFlush(new ProjectMilestone(id, title, description, targetDate)));
+        var project=projects.findById(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
+        var added=milestones.saveAndFlush(new ProjectMilestone(id,title,description,targetDate));
+        notifications.toUser(project.getOwnerId(),id,"MILESTONE_ADDED","A new project milestone was added");
+        return MilestoneView.from(added);
     }
 
+    @Transactional
     public MilestoneView updateMilestone(UUID projectId, UUID milestoneId, MilestoneStatus next, String notes) {
         var m = milestones.findByIdAndProjectId(milestoneId, projectId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (!m.getStatus().permits(next)) throw new ResponseStatusException(HttpStatus.CONFLICT, "Invalid milestone transition");
         m.advance(next, notes);
         try {
-            return MilestoneView.from(milestones.saveAndFlush(m));
+            var saved=milestones.saveAndFlush(m);
+            var project=projects.findById(projectId).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
+            notifications.toUser(project.getOwnerId(),projectId,"MILESTONE_UPDATED","A project milestone was updated");
+            return MilestoneView.from(saved);
         } catch (OptimisticLockingFailureException ex) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Milestone changed; refresh before updating");
         }

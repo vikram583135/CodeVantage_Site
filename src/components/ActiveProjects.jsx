@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { apiRequest, authMutation } from '../api/auth';
 import { InvoiceCreator } from './Billing';
 import { DocumentCreator } from './ProjectDocuments';
+import { ProjectMessaging } from './ProjectCommunication';
 
 const milestoneLabels = { TODO: 'To do', IN_PROGRESS: 'In progress', COMPLETED: 'Completed' };
 
@@ -96,6 +97,7 @@ function ProjectCard({ project, owner, editable, reload, onInvoiceCreated, onDoc
     {editable && <MilestoneForm project={project} reload={reload} />}
     {editable && <InvoiceCreator project={project} onCreated={onInvoiceCreated} />}
     {editable && <DocumentCreator project={project} onCreated={onDocumentCreated} />}
+    <ProjectMessaging project={project} admin={editable} />
   </article>;
 }
 

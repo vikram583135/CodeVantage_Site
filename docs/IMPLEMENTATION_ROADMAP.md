@@ -46,14 +46,15 @@ Verified baseline: **11 backend integration tests and 2 real Chromium scenarios 
 
 Internal bookkeeping only: no live payment gateway, money transfer, automatic payment verification, refunds or statutory tax invoice. Select an approved provider and define requirements before adding live processing, signed webhooks, reconciliation or compliant invoices.
 
-## Chunk 7 — Contracts, file sharing and deliverables
-- [ ] Project-linked documents with ownership, type, revision and status metadata.
-- [ ] Admin publishes contracts/deliverables; client accesses only their own project files.
-- [ ] Private file storage, authorized downloads, validated file size/type, upload scanning and retention policy.
-- [ ] Client acknowledgement/feedback workflow; no claim of legally binding e-signature without separate requirements.
-- [ ] Test data isolation, invalid uploads, revisions and end-to-end delivery.
+## Chunk 7 — Contracts, file sharing and deliverables (COMPLETE — development scope)
+- [x] Project-linked documents with ownership, type, revision and status metadata.
+- [x] Admin publishes contracts/deliverables; client accesses only their own project files.
+- [x] Private PostgreSQL file storage, authenticated downloads, file size and signature validation.
+- [ ] Production gate: malware scanning/quarantine, file retention, quotas and backup policy.
+- [x] Client acknowledgement/feedback workflow; no claim of legally binding e-signature without separate requirements.
+- [x] Data isolation, invalid uploads, revisions and end-to-end delivery verified. [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53130187590): 13 backend integration tests and 2 Chromium scenarios.
 
-## Chunk 8 — Messaging and notifications
+## Chunk 8 — Messaging and notifications (IN PROGRESS)
 - [ ] Persistent project conversations between authorized client and staff/admin.
 - [ ] Paginated history, message timestamps, unread indicators and in-app notifications for project/billing/delivery events.
 - [ ] Safe rendering, server membership enforcement and abuse/rate limits.
@@ -94,4 +95,4 @@ Pro definition of done: real registration → request → admin acceptance → p
 5. Update this document after every chunk and list the next action.
 6. Do not expose secrets, turn on real payments, or deploy/merge prematurely.
 
-**Immediate next action:** implement contracts, file sharing and deliverables; then messaging and production gates.
+**Immediate next action:** verify project messaging and in-app notifications, then production hardening.
