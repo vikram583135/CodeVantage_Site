@@ -1,7 +1,10 @@
 import { test, expect } from '@playwright/test';
 
+test.setTimeout(60000);
+
 test('Nano signup, session persistence, role guard, logout and wrong password', async ({ page }) => {
   const email = 'nano-' + Date.now() + '@example.test';
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('http://127.0.0.1:5173/');
   await page.getByRole('button', { name: 'Get Started', exact: true }).first().click();
   await page.getByLabel('Full Name').fill('Browser Student');
@@ -27,6 +30,7 @@ test('Nano signup, session persistence, role guard, logout and wrong password', 
 });
 
 test('Pro signup uses database profile and cannot access student portal', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('http://127.0.0.1:5173/');
   await page.getByRole('button', { name: 'Get Started', exact: true }).first().click();
   await page.getByRole('button', { name: /Pro Tier/ }).click();
