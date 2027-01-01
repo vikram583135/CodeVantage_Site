@@ -2,9 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { apiRequest } from '../api/auth';
 import PortalGate from './PortalGate';
 import { AdminProjectRequests } from './ProjectRequests';
+import { AdminActiveProjects } from './ActiveProjects';
 
 function Accounts() {
   const [page, setPage] = useState(0);
+  const [projectRevision, setProjectRevision] = useState(0);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
   useEffect(() => {
@@ -35,7 +37,8 @@ function Accounts() {
         <button disabled={page + 1 >= result.totalPages} onClick={() => setPage(p => p + 1)} className="p-2 disabled:opacity-40">Next</button>
       </div>
     </div>}
-    <AdminProjectRequests />
+    <AdminProjectRequests onProjectStarted={() => setProjectRevision(n => n + 1)} />
+    <AdminActiveProjects revision={projectRevision} />
   </section>;
 }
 
