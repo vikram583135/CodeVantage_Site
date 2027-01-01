@@ -54,14 +54,15 @@ Internal bookkeeping only: no live payment gateway, money transfer, automatic pa
 - [x] Client acknowledgement/feedback workflow; no claim of legally binding e-signature without separate requirements.
 - [x] Data isolation, invalid uploads, revisions and end-to-end delivery verified. [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53130187590): 13 backend integration tests and 2 Chromium scenarios.
 
-## Chunk 8 — Messaging and notifications (IN PROGRESS)
-- [ ] Persistent project conversations between authorized client and staff/admin.
-- [ ] Paginated history, message timestamps, unread indicators and in-app notifications for project/billing/delivery events.
-- [ ] Safe rendering, server membership enforcement and abuse/rate limits.
+## Chunk 8 — Messaging and notifications (COMPLETE)
+- [x] Persistent project conversations between authorized client and staff/admin.
+- [x] Paginated history, message timestamps, unread indicators and in-app notifications for project/billing/delivery events.
+- [x] Safe rendering and server membership enforcement.
+- [ ] Production gate: additional messaging abuse/edge rate limits and monitoring.
 - [ ] Email notifications only after provider, preferences, consent and credential handling are agreed.
-- [ ] Test access isolation, delivery and notification read state.
+- [x] Access isolation, delivery and notification read state verified: [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53130663392), 14 backend and 2 browser scenarios.
 
-## Chunk 9 — Production hardening and release
+## Chunk 9 — Production hardening and release (IN PROGRESS)
 - [ ] Account verification/recovery; authentication throttling; audit trail; admin/team provisioning; security review.
 - [ ] HTTPS, secure cookies (COOKIE_SECURE=true), same-origin reverse proxy, production secrets, restricted database network.
 - [ ] Migration/rollback strategy, automated backups and demonstrated restoration.
@@ -95,4 +96,4 @@ Pro definition of done: real registration → request → admin acceptance → p
 5. Update this document after every chunk and list the next action.
 6. Do not expose secrets, turn on real payments, or deploy/merge prematurely.
 
-**Immediate next action:** verify project messaging and in-app notifications, then production hardening.
+**Immediate next action:** verify account lifecycle and production deployment template; configure staging and satisfy release gates.

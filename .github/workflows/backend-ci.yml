@@ -2,9 +2,9 @@ name: Platform CI
 on:
   push:
     branches: ["feature/backend-foundation", "master"]
-    paths: ["backend/**", "src/**", "tests/**", "vite.config.js", "package*.json", ".github/workflows/backend-ci.yml"]
+    paths: ["backend/**", "src/**", "tests/**", "vite.config.js", "package*.json", "deploy/**", "compose.production.yml", ".dockerignore", ".github/workflows/backend-ci.yml"]
   pull_request:
-    paths: ["backend/**", "src/**", "tests/**", "vite.config.js", "package*.json", ".github/workflows/backend-ci.yml"]
+    paths: ["backend/**", "src/**", "tests/**", "vite.config.js", "package*.json", "deploy/**", "compose.production.yml", ".dockerignore", ".github/workflows/backend-ci.yml"]
 concurrency:
   group: backend-ci-${{ github.ref }}
   cancel-in-progress: true
@@ -58,3 +58,18 @@ jobs:
       - name: Print server logs on failure
         if: failure()
         run: cat /tmp/codewintage-backend.log /tmp/codewintage-vite.log || true
+
+  deployment-config:
+    runs-on: ubuntu-24.04
+    env:
+      SITE_DOMAIN: staging.example.test
+      DB_PASSWORD: ci-placeholder-db-password
+      SMTP_HOST: smtp.example.test
+      SMTP_USERNAME: ci-placeholder-user
+      SMTP_PASSWORD: ci-placeholder-password
+      APP_MAIL_FROM: staging@example.test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f compose.production.yml config --quiet
+      - run: docker build -t codewintage-backend:ci backend
+      - run: docker build -t codewintage-web:ci -f deploy/Dockerfile .

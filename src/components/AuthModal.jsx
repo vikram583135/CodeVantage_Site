@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { 
   X, 
   GraduationCap, 
@@ -310,6 +310,10 @@ const AuthModal = () => {
               </button>
             </form>
 
+            {mode === 'login' && <div className="flex flex-wrap justify-center gap-4 text-sm mt-4">
+              <Link to="/account-action?mode=forgot" onClick={closeAuthModal} className="text-cyan-300 underline">Forgot password?</Link>
+              <Link to="/account-action?mode=resend" onClick={closeAuthModal} className="text-cyan-300 underline">Resend verification</Link>
+            </div>}
             {/* Toggle Mode */}
             <div className="text-center mt-5 text-xs text-gray-400">
               {mode === 'login' ? (

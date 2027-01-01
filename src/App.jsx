@@ -12,7 +12,8 @@ import ProjectCatalog from './components/ProjectCatalog';
 import ResourceVault from './components/ResourceVault';
 import Testimonials from './components/Testimonials';
 import Portfolio from './components/Portfolio';
-import FloatingSpheres from './components/FloatingSpheres';
+const FloatingSpheres = React.lazy(() => import('./components/FloatingSpheres'));
+import AccountAction from './components/AccountAction';
 import AuthModal from './components/AuthModal';
 import Academy from './components/Academy';
 import Reviews from './components/Reviews';
@@ -73,7 +74,7 @@ function App() {
         {/* Global Background Animation */}
         <div className="fixed inset-0 z-0 pointer-events-none">
           <BackgroundBoundary>
-            {!window.matchMedia('(prefers-reduced-motion: reduce)').matches && <FloatingSpheres count={20} />}
+            {!window.matchMedia('(prefers-reduced-motion: reduce)').matches && <React.Suspense fallback={null}><FloatingSpheres count={20} /></React.Suspense>}
           </BackgroundBoundary>
         </div>
 
@@ -139,6 +140,7 @@ function App() {
               </PageLayout>
             } />
 
+            <Route path="/account-action" element={<PageLayout><AccountAction /></PageLayout>} />
             <Route path="/admin" element={<PageLayout><AdminPortal /></PageLayout>} />
 
             <Route path="/contact" element={

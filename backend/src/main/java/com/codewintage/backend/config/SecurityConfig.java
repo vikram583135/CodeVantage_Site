@@ -1,6 +1,9 @@
 package com.codewintage.backend.config;
 
 import com.codewintage.backend.account.AccountService;
+import com.codewintage.backend.auth.*;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import jakarta.servlet.DispatcherType;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -44,8 +47,10 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository contexts,
-                                           CsrfTokenRepository csrfTokens) throws Exception {
+                                           CsrfTokenRepository csrfTokens, AccountService accounts, SecurityAudit audit) throws Exception {
         return http
+            .addFilterAfter(new SessionVersionFilter(accounts), SecurityContextHolderFilter.class)
+            .addFilterAfter(new AdminAuditFilter(accounts,audit), AuthorizationFilter.class)
             .securityContext(context -> context.securityContextRepository(contexts).requireExplicitSave(true))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
             .csrf(csrf -> csrf.csrfTokenRepository(csrfTokens))
@@ -53,8 +58,8 @@ public class SecurityConfig {
             .exceptionHandling(errors -> errors.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/health", "/api/auth/csrf").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/health", "/api/health/readiness", "/api/health/liveness", "/api/auth/csrf").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/forgot-password", "/api/auth/reset-password", "/api/auth/request-verification", "/api/auth/verify-email").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/auth/me").authenticated()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/pro/**").hasRole("PRO")

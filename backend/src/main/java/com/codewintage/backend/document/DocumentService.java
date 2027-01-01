@@ -27,9 +27,10 @@ public class DocumentService {
     private final AccountService accounts;
     private final JdbcTemplate jdbc;
     private final NotificationService notifications;
+    private final UploadScanner scanner;
     @PersistenceContext private EntityManager entityManager;
-    public DocumentService(DocumentSeriesRepository series,DocumentVersionRepository versions,ActiveProjectRepository projects,AccountService accounts,JdbcTemplate jdbc,NotificationService notifications){
-        this.series=series;this.versions=versions;this.projects=projects;this.accounts=accounts;this.jdbc=jdbc;this.notifications=notifications;
+    public DocumentService(DocumentSeriesRepository series,DocumentVersionRepository versions,ActiveProjectRepository projects,AccountService accounts,JdbcTemplate jdbc,NotificationService notifications,UploadScanner scanner){
+        this.series=series;this.versions=versions;this.projects=projects;this.accounts=accounts;this.jdbc=jdbc;this.notifications=notifications;this.scanner=scanner;
     }
     public record VersionView(UUID id,int revision,String filename,String mediaType,long sizeBytes,String sha256,Instant uploadedAt,Instant acknowledgedAt,String feedback){}
     public record SeriesView(UUID id,UUID projectId,UUID ownerId,String title,DocumentSeries.Kind kind,Instant createdAt,List<VersionView> versions){}
@@ -54,6 +55,7 @@ public class DocumentService {
             else if(lower.endsWith(".png")&&b.length>=8&&(b[0]&255)==137&&b[1]==80&&b[2]==78&&b[3]==71&&b[4]==13&&b[5]==10&&b[6]==26&&b[7]==10)type="image/png";
             else if((lower.endsWith(".jpg")||lower.endsWith(".jpeg"))&&b.length>=3&&(b[0]&255)==255&&(b[1]&255)==216&&(b[2]&255)==255)type="image/jpeg";
             else throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Unsupported file or signature");
+            scanner.scan(b);
             return new Upload(name,type,b,HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(b)));
         }catch(IOException|NoSuchAlgorithmException ex){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Could not read file");}
     }

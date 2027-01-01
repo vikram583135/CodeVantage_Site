@@ -25,6 +25,9 @@ public class Account {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(name="email_verified", nullable=false) private boolean emailVerified;
+    @Column(name="credential_version", nullable=false) private long credentialVersion;
+
     protected Account() {}
 
     public Account(String name, String email, String passwordHash, Role role, String company, String stream) {
@@ -37,6 +40,10 @@ public class Account {
         this.createdAt = Instant.now();
     }
 
+    public boolean isEmailVerified(){return emailVerified;}
+    public long getCredentialVersion(){return credentialVersion;}
+    public void verifyEmail(){emailVerified=true;}
+    public void resetPassword(String hash){passwordHash=hash;credentialVersion++;}
     public UUID getId() { return id; }
     public String getName() { return name; }
     public String getEmail() { return email; }

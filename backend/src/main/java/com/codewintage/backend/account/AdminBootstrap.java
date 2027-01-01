@@ -31,8 +31,10 @@ public class AdminBootstrap implements ApplicationRunner {
             if (existing.get().getRole() != Role.ADMIN) {
                 throw new IllegalStateException("That email already belongs to a non-admin account");
             }
+            org.slf4j.LoggerFactory.getLogger(getClass()).info("Administrator bootstrap checked: existing admin retained");
             return;
         }
         service.create("CodeWINtage Admin", email, password, Role.ADMIN, null, null);
+        org.slf4j.LoggerFactory.getLogger(getClass()).info("Administrator bootstrap completed");
     }
 }

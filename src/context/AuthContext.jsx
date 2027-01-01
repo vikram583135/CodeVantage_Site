@@ -53,7 +53,8 @@ export const AuthProvider = ({ children }) => {
   };
 
   const signup = async ({ name, email, password, role, company, stream }) => {
-    await authMutation('/api/auth/register', { name, email, password, role, company, stream });
+    const account = await authMutation('/api/auth/register', { name, email, password, role, company, stream });
+    if (!account.emailVerified) throw new Error('Account created. Check your email to verify it before signing in.');
     try {
       return await login(email, password);
     } catch {

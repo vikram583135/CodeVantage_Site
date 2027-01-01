@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: codewintage
+      POSTGRES_USER: codewintage
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in an untracked environment file}
+    volumes: [db_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codewintage -d codewintage"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+  clamav:
+    image: clamav/clamav:stable
+    volumes: [clamav_data:/var/lib/clamav]
+    restart: unless-stopped
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: production
+      DB_URL: jdbc:postgresql://db:5432/codewintage
+      DB_USER: codewintage
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      APP_PUBLIC_URL: https://${SITE_DOMAIN:?Set SITE_DOMAIN}
+      SMTP_HOST: ${SMTP_HOST:?Set SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:?Set SMTP_USERNAME}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?Set SMTP_PASSWORD}
+      APP_MAIL_FROM: ${APP_MAIL_FROM:?Set APP_MAIL_FROM}
+      UPLOAD_SCANNER_HOST: clamav
+    depends_on:
+      db: {condition: service_healthy}
+      clamav: {condition: service_started}
+    restart: unless-stopped
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN}
+    ports: ["80:80","443:443"]
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      backend: {condition: service_started}
+    restart: unless-stopped
+volumes:
+  db_data:
+  clamav_data:
+  caddy_data:
+  caddy_config:

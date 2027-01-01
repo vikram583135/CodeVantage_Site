@@ -100,6 +100,16 @@ File-signature checks are not malware scanning. Production must add malware scan
 - POST /api/{pro|admin}/notifications/{id}/read: mark only an owned notification read.
 - Notifications are recorded alongside successful request, project, milestone, invoice, payment, document and message mutations. Text is rendered as plain text. The portal polls every 30 seconds; no email, SMS or external messaging is sent.
 
+## Account lifecycle and deployment security
+
+The production profile requires verified email, secure session cookies, SMTP and a configured private upload scanner. Reset/verification links use short-lived one-time tokens; only their hashes are stored. Password reset invalidates existing sessions. Database-backed login throttles and security/audit events are recorded without storing passwords or raw tokens.
+
+- POST /api/auth/request-verification and /api/auth/forgot-password: account email; generic 202 response.
+- POST /api/auth/verify-email: one-time verification token.
+- POST /api/auth/reset-password: one-time reset token and new password.
+- Local development has mail verification and scanner disabled by default. CI tests exercise the lifecycle with a mocked mail sender.
+- Production config and Docker Compose template are in the repository; see [production checklist](../docs/PRODUCTION_RELEASE.md).
+
 ## Production gates
 
-The frontend uses real session authentication. For local development run npm ci and npm run dev from the repository root while the backend is running. Vite proxies /api to port 8080. In production, use a same-origin HTTPS reverse proxy. Student learning progress and actual online payment processing are not implemented yet. The Pro portal supports requests, milestones, invoice bookkeeping, private contracts and deliverables, and project communications. Enable COOKIE_SECURE=true under HTTPS, configure reverse proxy, protect credentials, add rate limiting, account verification and password recovery, and complete security and deployment testing before merging for a production release.
+The code is not yet a production release. Configure a real staging host, HTTPS/domain, approved SMTP credentials, scanner, backups, monitoring, privacy and accounting requirements. Verify actual email delivery, malware scanning, Docker deployment, restoration and full user flows in staging. Never use real customer credentials or files until approved release gates are satisfied.
