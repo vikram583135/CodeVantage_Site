@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
 import { 
   X, 
   GraduationCap, 
@@ -24,10 +25,12 @@ const AuthModal = () => {
     authModalInitialRole,
     login,
     signup,
-    loginAsDemoStudent,
-    loginAsDemoClient
+    loading
   } = useAuth();
 
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
   const [selectedRole, setSelectedRole] = useState(authModalInitialRole || 'nano');
   const [mode, setMode] = useState(authModalTab || 'login'); // 'login' | 'register'
   
@@ -39,23 +42,28 @@ const AuthModal = () => {
   const [stream, setStream] = useState('AI & Machine Learning');
 
   useEffect(() => {
+    setError('');
+    setPassword('');
     if (authModalInitialRole) setSelectedRole(authModalInitialRole);
     if (authModalTab) setMode(authModalTab);
   }, [authModalInitialRole, authModalTab, isAuthModalOpen]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (mode === 'login') {
-      login(email, password, selectedRole);
-    } else {
-      signup({
-        name,
-        email,
-        password,
-        role: selectedRole,
-        company,
-        stream
-      });
+    if (busy || loading) return;
+    setBusy(true);
+    setError('');
+    try {
+      const profile = mode === 'login'
+        ? await login(email, password)
+        : await signup({ name, email, password, role: selectedRole, company, stream });
+      setPassword('');
+      navigate(profile.role === 'nano' ? '/student-hub' : profile.role === 'pro' ? '/client-portal' : '/admin');
+    } catch (err) {
+      setError(err.message);
+      setPassword('');
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -114,12 +122,12 @@ const AuthModal = () => {
                 {mode === 'login' ? 'Welcome Back' : 'Create Your Account'}
               </h2>
               <p className="text-sm text-gray-400 mt-1">
-                Select your track to access tailored tools and portals
+                {mode === 'register' ? 'Select your track to create an account' : 'Sign in with your account email and password'}
               </p>
             </div>
 
-            {/* Role Switcher Cards: Nano (Student) vs Pro (Client) */}
-            <div className="grid grid-cols-2 gap-3 mb-6">
+            {/* Signup role selection */}
+            {mode === 'register' && <div className="grid grid-cols-2 gap-3 mb-6">
               <button
                 type="button"
                 onClick={() => setSelectedRole('nano')}
@@ -169,37 +177,11 @@ const AuthModal = () => {
                   Clients & Businesses
                 </div>
               </button>
-            </div>
-
-            {/* Quick Demo Login Pill for instantaneous testing */}
-            <div className="mb-6 p-3 rounded-xl bg-white/[0.03] border border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3">
-              <div className="flex items-center gap-2 text-xs text-gray-300">
-                <Zap className="w-4 h-4 text-amber-400 flex-shrink-0" />
-                <span>Instant reviewer test account:</span>
-              </div>
-              {selectedRole === 'nano' ? (
-                <button
-                  type="button"
-                  onClick={loginAsDemoStudent}
-                  className="w-full sm:w-auto px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white shadow-sm flex items-center justify-center gap-1.5 transition-all"
-                >
-                  ⚡ Demo Student Login
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={loginAsDemoClient}
-                  className="w-full sm:w-auto px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white shadow-sm flex items-center justify-center gap-1.5 transition-all"
-                >
-                  🏢 Demo Client Login
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
+            </div>}
 
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-4">
+              {error && <p role="alert" className="p-3 rounded-lg bg-rose-950/50 text-rose-200 text-sm">{error}</p>}
               {mode === 'register' && (
                 <div>
                   <label className="block text-xs font-semibold text-gray-300 uppercase tracking-wider mb-1.5">
@@ -209,6 +191,8 @@ const AuthModal = () => {
                     <User className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
+                      aria-label="Full Name"
+                      maxLength={120}
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
@@ -228,6 +212,8 @@ const AuthModal = () => {
                     <Building2 className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
+                      aria-label="Company"
+                      maxLength={160}
                       required
                       value={company}
                       onChange={(e) => setCompany(e.target.value)}
@@ -267,6 +253,9 @@ const AuthModal = () => {
                   <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="email"
+                    aria-label="Email Address"
+                    autoComplete="email"
+                    maxLength={254}
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -284,6 +273,10 @@ const AuthModal = () => {
                   <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="password"
+                    aria-label="Password"
+                    autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
+                    minLength={mode === 'register' ? 12 : undefined}
+                    maxLength={72}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -296,15 +289,16 @@ const AuthModal = () => {
               {/* Submit Button */}
               <button
                 type="submit"
+                disabled={busy || loading}
                 className={`w-full py-3 rounded-xl font-bold text-sm text-white transition-all shadow-lg flex items-center justify-center gap-2 mt-2 ${
                   selectedRole === 'nano'
                     ? 'bg-gradient-to-r from-purple-600 via-pink-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 shadow-purple-900/30'
                     : 'bg-gradient-to-r from-blue-600 via-cyan-600 to-teal-600 hover:from-blue-500 hover:to-teal-500 shadow-blue-900/30'
                 }`}
               >
-                {mode === 'login' ? (
+                {busy ? 'Please wait…' : mode === 'login' ? (
                   <>
-                    Sign In to {selectedRole === 'nano' ? 'Nano Academy' : 'Pro Client Portal'}
+                    Sign In
                     <ArrowRight className="w-4 h-4" />
                   </>
                 ) : (
@@ -323,7 +317,7 @@ const AuthModal = () => {
                   Don't have an account yet?{' '}
                   <button
                     type="button"
-                    onClick={() => setMode('register')}
+                    onClick={() => { setMode('register'); setError(''); setPassword(''); }}
                     className="text-cyan-400 hover:underline font-semibold"
                   >
                     Create Account
@@ -334,7 +328,7 @@ const AuthModal = () => {
                   Already registered?{' '}
                   <button
                     type="button"
-                    onClick={() => setMode('login')}
+                    onClick={() => { setMode('login'); setError(''); setPassword(''); }}
                     className="text-cyan-400 hover:underline font-semibold"
                   >
                     Sign In
@@ -346,7 +340,7 @@ const AuthModal = () => {
             {/* Trust badge */}
             <div className="flex items-center justify-center gap-2 text-[11px] text-gray-500 mt-6 pt-4 border-t border-white/5">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Protected by 256-bit SSL encryption & Role-Based Access Control</span>
+              <span>Account access is enforced by the server</span>
             </div>
           </div>
         </motion.div>
