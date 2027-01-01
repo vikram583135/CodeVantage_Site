@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-test.setTimeout(180000);
+test.setTimeout(240000);
 
 test('Nano signup, session persistence, role guard, logout and wrong password', async ({ page }) => {
   const email = 'nano-' + Date.now() + '@example.test';
@@ -109,6 +109,25 @@ test('Pro signup, project submission, admin review, and role boundary', async ({
     await page.getByRole('button', { name: 'Refresh invoices' }).click();
     await expect(clientInvoice).toContainText('Partially paid');
     await expect(clientInvoice).toContainText('TEST-BROWSER-1');
+    await project.getByText('Publish document', { exact: true }).click();
+    await project.getByLabel('Document title').fill('Design deliverable');
+    await project.getByLabel(/Document file/).setInputFiles({ name:'design.pdf', mimeType:'application/pdf', buffer:Buffer.from('%PDF-1.7\\nDraft') });
+    await project.getByRole('button', {name:'Publish Document',exact:true}).click();
+    const document = admin.getByTestId('project-document').filter({hasText:'Design deliverable'});
+    await expect(document).toContainText('Revision 1');
+    await document.getByLabel('New revision file').setInputFiles({ name:'design-v2.pdf', mimeType:'application/pdf', buffer:Buffer.from('%PDF-1.7\\nRevision') });
+    await document.getByRole('button', {name:'Publish Revision'}).click();
+    await expect(document).toContainText('Revision 2');
+    await page.getByRole('button', {name:'Refresh documents'}).click();
+    const clientDocument = page.getByTestId('project-document').filter({hasText:'Design deliverable'});
+    await expect(clientDocument).toContainText('Revision 2');
+    const downloadPromise = page.waitForEvent('download');
+    await clientDocument.getByRole('link', {name:'Download',exact:true}).first().click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('design-v2.pdf');
+    await clientDocument.getByLabel('Acknowledgement feedback (optional)').fill('Received revised design.');
+    await clientDocument.getByRole('button', {name:'Acknowledge Receipt'}).click();
+    await expect(clientDocument).toContainText('Received revised design.');
   } finally {
     await admin.close();
   }
