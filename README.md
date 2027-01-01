@@ -1,144 +1,64 @@
-# codeWINtage
+# CodeWINtage
 
-**Custom Software & Academic Projects Platform**
+**Software service delivery and practical learning platform**
 
-A modern, animated React website for codeWINtage – your one-stop destination for custom software development and final year academic projects.
+CodeWINtage is a React application backed by Java 25, Spring Boot 3.5 and PostgreSQL 17. It supports three account roles and two product tracks.
 
-![React](https://img.shields.io/badge/React-19.2-61DAFB?logo=react&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-7.2-646CFF?logo=vite&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?logo=tailwindcss&logoColor=white)
+## What the platform supports
 
-## ✨ Features
+- **Pro clients:** submit software proposals, track approvals, projects and milestones, view invoice/payment records, download private contract and deliverable revisions, acknowledge receipt, and exchange project messages.
+- **Nano students:** browse published learning tracks, enroll, read lessons, record progress, take server-graded assessments and obtain verifiable course-completion certificates. Curated resources and internal or approved opportunities are available through the student portal.
+- **Administrators:** manage accounts, review requests, create projects, update milestones, manage billing and private documents, communicate with clients, publish learning content, review student progress and applications, and revoke certificates.
 
-- **🎨 Modern UI/UX** – Sleek dark theme with gradient accents and smooth animations
-- **🌐 Floating 3D Elements** – Interactive Three.js-powered floating spheres background
-- **⚡ Smooth Animations** – Powered by Framer Motion and GSAP
-- **📱 Fully Responsive** – Optimized for all devices
-- **🚀 Fast Performance** – Built with Vite for lightning-fast development and builds
+The payment ledger records externally received payments; it does not charge customers or generate statutory tax invoices. Document acknowledgements are not legal signatures. Course completion certificates are not accredited qualifications.
 
-## 📄 Pages
+## Stack
 
-| Route | Description |
-|-------|-------------|
-| `/` | Home page with Hero, Why Choose Us, Tech Stack, Testimonials, and Portfolio |
-| `/about` | About codeWINtage and company information |
-| `/services` | Services offered with tech stack details |
-| `/projects` | Project Catalog and Resource Vault |
-| `/contact` | Contact form and WhatsApp integration |
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, Vite, Tailwind CSS, React Router |
+| Backend | Java 25, Spring Boot 3.5, Maven, Spring Security, JPA/JDBC |
+| Storage | PostgreSQL 17, Flyway migrations |
+| Security | BCrypt, session authentication, CSRF, verified-email production policy, password recovery, rate limits, audit records, fail-closed configured upload scanner |
+| Deployment | Docker Compose, Caddy HTTPS reverse proxy, PostgreSQL, ClamAV, SMTP provider |
+| Verification | GitHub Actions, Java/PostgreSQL integration tests, Chromium browser tests, container image builds |
 
-## 🛠️ Tech Stack
+## Run locally
 
-### Frontend
-- **React 19** – Latest React with modern hooks
-- **React Router DOM** – Client-side routing
-- **Tailwind CSS** – Utility-first CSS framework
+Prerequisites: Java 25, Maven, Node.js 22 and Docker Compose (or an existing PostgreSQL database).
 
-### Animation Libraries
-- **Framer Motion** – Declarative animations
-- **GSAP** – High-performance animations
-- **Anime.js** – Lightweight animation library
-- **Barba.js** – Page transitions
-
-### 3D Graphics
-- **Three.js** – 3D graphics library
-- **React Three Fiber** – React renderer for Three.js
-- **React Three Drei** – Useful helpers for R3F
-
-### Build Tools
-- **Vite** – Next-generation frontend tooling
-- **PostCSS** – CSS transformations
-- **ESLint** – Code linting
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js (v18 or higher)
-- npm or yarn
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/vikram583135/codeWINtage_Site.git
-   cd codeWINtage_Site
-   ```
-
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-3. **Start development server**
-   ```bash
-   npm run dev
-   ```
-
-4. **Open in browser**
-   ```
-   http://localhost:5173
-   ```
-
-## 📦 Available Scripts
-
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start development server with HMR |
-| `npm run build` | Build for production |
-| `npm run preview` | Preview production build locally |
-| `npm run lint` | Run ESLint for code quality |
-
-## 📁 Project Structure
-
-```
-codeWINtage_Site/
-├── public/              # Static assets
-├── src/
-│   ├── assets/          # Images and media
-│   ├── components/      # React components
-│   │   ├── Navbar.jsx
-│   │   ├── Hero.jsx
-│   │   ├── About.jsx
-│   │   ├── Services.jsx
-│   │   ├── ProjectCatalog.jsx
-│   │   ├── ResourceVault.jsx
-│   │   ├── Contact.jsx
-│   │   ├── Testimonials.jsx
-│   │   ├── Portfolio.jsx
-│   │   ├── TechStack.jsx
-│   │   ├── FloatingSpheres.jsx
-│   │   └── ...
-│   ├── data/            # Static data files
-│   ├── App.jsx          # Main app component
-│   ├── main.jsx         # Entry point
-│   └── index.css        # Global styles
-├── .github/             # GitHub workflows
-├── index.html           # HTML template
-├── vite.config.js       # Vite configuration
-├── tailwind.config.js   # Tailwind configuration
-└── package.json         # Dependencies
+```bash
+# Terminal 1: backend
+cd backend
+export DB_PASSWORD='choose-a-private-local-password'
+docker compose up -d --wait
+mvn spring-boot:run
 ```
 
-## 🌟 Key Components
+```bash
+# Terminal 2: repository root
+npm ci
+npm run dev
+```
 
-- **FloatingSpheres** – 3D animated background with Three.js
-- **Hero** – Animated landing section with CTA
-- **ProjectCatalog** – Browse available projects
-- **ResourceVault** – Access project resources
-- **Testimonials** – Client reviews carousel
-- **Contact** – WhatsApp integration for quick communication
+Open `http://localhost:5173`. Vite proxies API requests to Spring Boot at port 8080. Use the same database password when running `mvn verify` from the backend directory. Demo/sample marketing content is not verified customer evidence; replace it before launch.
 
-## 📞 Contact
+## Documentation
 
-- **WhatsApp**: [+91 9606578966](https://wa.me/919606578966)
-- **Website**: [codeWINtage](https://codevantage.in)
+- [Implementation roadmap and test evidence](docs/IMPLEMENTATION_ROADMAP.md)
+- [Backend API and security configuration](backend/README.md)
+- [AWS / Docker production deployment guide](docs/PRODUCTION_RELEASE.md)
+- [Production Compose template](compose.production.yml)
 
-## 📝 License
+## Branches and release status
 
-This project is private and proprietary to codeWINtage.
+Development occurs on `feature/backend-foundation` for Pro and Nano. The verified Pro-only deployment snapshot is commit `f1329a08b5c44987d1c1a5a3e6b7453982ece562`. See the roadmap for latest Nano verification.
 
----
+The default branch is intentionally not changed until actual staging and production release gates are satisfied. Automated tests and image builds do not constitute a live AWS deployment. Configure real SMTP, domain/HTTPS, scanner, backups, monitoring, retention policies and staging verification before customer use.
 
-<p align="center">
-  Built with ❤️ by <strong>codeWINtage</strong>
-</p>
+## Contact
+
+- [Website](https://codevantage.in)
+- [WhatsApp](https://wa.me/919606578966)
+
+The project is proprietary to codeWINtage.

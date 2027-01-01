@@ -242,5 +242,46 @@ test('Admin publishes a track and a Nano student enrolls and reads the lesson',a
       await expect(cert).toContainText('Nano Learner');
       await expect(cert).toContainText(title);
     }finally{await verification.close();}
+    await admin.getByRole('button',{name:'Refresh resource tracks'}).click();
+    await admin.getByLabel('Resource title').fill('Browser Java Reference');
+    await admin.getByLabel('Resource URL (HTTPS)').fill('https://example.test/java-reference');
+    await admin.getByLabel('Resource track').selectOption({label:title});
+    await admin.getByRole('button',{name:'Create Resource Draft'}).click();
+    const resource=admin.getByTestId('nano-resource').filter({hasText:'Browser Java Reference'});
+    await expect(resource).toContainText('Draft');
+    await resource.getByRole('button',{name:'Publish Resource'}).click();
+    await expect(resource).toContainText('Published');
+    await page.getByRole('button',{name:'Refresh resources'}).click();
+    await expect(page.getByTestId('nano-resource').filter({hasText:'Browser Java Reference'}).getByRole('link',{name:'Open Resource'})).toHaveAttribute('href','https://example.test/java-reference');
+
+    const opportunityTitle='Browser internship '+Date.now();
+    await admin.getByLabel('Opportunity title').fill(opportunityTitle);
+    await admin.getByLabel('Organization',{exact:true}).fill('CodeWINtage Test');
+    await admin.getByLabel('Opportunity description').fill('Internal supervised learning project.');
+    await admin.getByRole('button',{name:'Create Opportunity Draft'}).click();
+    const opportunity=admin.getByTestId('admin-opportunity').filter({hasText:opportunityTitle});
+    await opportunity.getByRole('button',{name:'Publish Opportunity'}).click();
+    await expect(opportunity).toContainText('Open');
+    await page.getByRole('button',{name:'Refresh opportunities'}).click();
+    const available=page.getByTestId('nano-opportunity').filter({hasText:opportunityTitle});
+    await available.getByLabel('Application statement').fill('I would like practical experience.');
+    await available.getByRole('button',{name:'Submit Application'}).click();
+    const application=page.getByTestId('nano-application').filter({hasText:opportunityTitle});
+    await expect(application).toContainText('SUBMITTED');
+    await admin.getByRole('button',{name:'Refresh applications'}).click();
+    const adminApplication=admin.getByTestId('admin-opportunity-application').filter({hasText:opportunityTitle});
+    await adminApplication.getByRole('button',{name:'Start Application Review'}).click();
+    await expect(adminApplication).toContainText('UNDER REVIEW');
+    await adminApplication.getByLabel('Application feedback').fill('Application reviewed.');
+    await adminApplication.getByRole('button',{name:'Accept Application'}).click();
+    await page.getByRole('button',{name:'Refresh opportunities'}).click();
+    await expect(application).toContainText('ACCEPTED');
+    await expect(application).toContainText('Application reviewed.');
+    await card.getByRole('button',{name:'Archive Catalog Listing'}).click();
+    await expect(card).toContainText('Archived');
+    await page.goto('http://127.0.0.1:5173/academy');
+    await expect(page.getByTestId('learning-track').filter({hasText:title})).toHaveCount(0);
+    await page.goto('http://127.0.0.1:5173/student-hub');
+    await expect(enrolled).toBeVisible();
   }finally{await admin.close();}
 });

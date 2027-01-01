@@ -9,6 +9,7 @@ import { Notifications } from './ProjectCommunication';
 import { AdminLearning } from './NanoLearning';
 import { AdminAssessments } from './NanoAssessments';
 import { AdminCertificates } from './NanoCertificates';
+import { AdminResources, AdminOpportunities } from './NanoResources';
 
 function Accounts() {
   const [page, setPage] = useState(0);
@@ -53,6 +54,8 @@ function Accounts() {
     <AdminLearning />
     <AdminAssessments />
     <AdminCertificates />
+    <AdminResources />
+    <AdminOpportunities />
   </section>;
 }
 

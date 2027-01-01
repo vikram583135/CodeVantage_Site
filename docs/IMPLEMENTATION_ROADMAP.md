@@ -82,8 +82,8 @@ Pro definition of done: real registration → request → admin acceptance → p
 - [x] Nano chunk 1: database-backed tracks, ordered modules, text lessons, admin draft/publish workflow, public catalog and student enrollment. [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53131830076): 19 backend tests, 3 Chromium scenarios and both Docker builds.
 - [x] Nano chunk 2: real learning progress, completion records and student/admin dashboards. [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53132564755): 20 backend and 3 browser tests plus Docker builds.
 - [x] Nano chunk 3: assessments, quizzes and grading. [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53133006366): 21 backend tests, 3 browser scenarios and Docker builds.
-- [ ] Nano chunk 4: verifiable certificates (implemented; CI pending).
-- [ ] Nano chunk 5: resource vault, content lifecycle management and optional internship workflow.
+- [x] Nano chunk 4: verifiable certificates. [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53133410708): 22 backend tests, 3 Chromium scenarios and both Docker builds.
+- [ ] Nano chunk 5: resource vault, draft editing/archival, internal opportunities and administrator-reviewed applications (implemented; CI pending).
 - [ ] Progress, quizzes, assessments, grading and completion history.
 - [ ] Verifiable certificates and internship applications if retained in scope.
 - [ ] Admin content management, moderation and learning operations.
@@ -106,4 +106,4 @@ Pro definition of done: real registration → request → admin acceptance → p
 
 **Pro implementation checkpoint:** [CI passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53131234464) — 18 backend tests, 2 Chromium scenarios, React production build, Compose validation and both Docker image builds. Master and production are unchanged. [AWS and self-deployment instructions](PRODUCTION_RELEASE.md). Real staging, provider configuration and release gates remain the owner's responsibility.
 
-**Immediate next action:** verify Nano certificates on `feature/backend-foundation`. The tested catalog commit was fast-forwarded into this common development branch. The historical `feature/nano-learning` branch is retained unchanged; no separate branch is needed for future development. Deploy the immutable Pro-only checkpoint above for a Pro-only staging release.
+**Immediate next action:** verify the final Nano resource and opportunity chunk on `feature/backend-foundation`. The tested catalog commit was fast-forwarded into this common development branch. The historical `feature/nano-learning` branch is retained unchanged; no separate branch is needed for future development. Deploy the immutable Pro-only checkpoint above for a Pro-only staging release.

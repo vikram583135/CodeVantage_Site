@@ -91,14 +91,26 @@ function AddLesson({track,module,reload}){
     <label className="block text-sm">Lesson content<textarea required maxLength={20000} rows={5} value={body} onChange={e=>setBody(e.target.value)} className={input}/></label>
     {error&&<p role="alert" className="text-rose-300">{error}</p>}<button type="submit" disabled={busy} className="bg-purple-700 px-4 py-2 rounded-lg">Add Lesson</button></form>;
 }
+function EditDraft({track,reload}){
+  const [title,setTitle]=useState(track.title),[description,setDescription]=useState(track.description),[category,setCategory]=useState(track.category),[level,setLevel]=useState(track.level),[busy,setBusy]=useState(false),[error,setError]=useState('');
+  const save=async e=>{e.preventDefault();if(busy)return;setBusy(true);setError('');try{await authMutation('/api/admin/learning/tracks/'+track.id+'/update',{title,description,category,level});reload();}catch(e){setError(e.message);}finally{setBusy(false);}};
+  return <details className="mt-3"><summary className="cursor-pointer text-cyan-300">Edit draft details</summary><form onSubmit={save} className="space-y-2 mt-3">
+    <label className="block">Draft name<input required maxLength={160} className={input} value={title} onChange={e=>setTitle(e.target.value)}/></label>
+    <label className="block">Draft description<textarea required maxLength={2000} className={input} value={description} onChange={e=>setDescription(e.target.value)}/></label>
+    <label className="block">Draft category<input required maxLength={80} className={input} value={category} onChange={e=>setCategory(e.target.value)}/></label>
+    <label className="block">Draft level<select className={input} value={level} onChange={e=>setLevel(e.target.value)}>{['BEGINNER','INTERMEDIATE','ADVANCED'].map(v=><option key={v} value={v}>{nice(v)}</option>)}</select></label>
+    {error&&<p role="alert" className="text-rose-300">{error}</p>}<button type="submit" disabled={busy} className="px-4 py-2 bg-purple-700 rounded-lg">Save Draft Details</button></form></details>;
+}
 function AdminTrack({track,reload}){
   const [error,setError]=useState(''),[busy,setBusy]=useState(false),[preview,setPreview]=useState(null);
   const publish=async()=>{if(busy)return;setBusy(true);setError('');try{await authMutation('/api/admin/learning/tracks/'+track.id+'/publish');reload();}catch(e){setError(e.message);}finally{setBusy(false);}};
+  const toggleArchive=async()=>{if(busy)return;setBusy(true);setError('');try{await authMutation('/api/admin/learning/tracks/'+track.id+'/archive',{archived:!track.archived});reload();}catch(e){setError(e.message);}finally{setBusy(false);}};
   const inspect=async id=>{try{setPreview(await apiRequest('/api/admin/learning/lessons/'+id));}catch(e){setError(e.message);}};
-  return <article data-testid="admin-learning-track" className="rounded-2xl p-6 bg-gray-900 border border-gray-800"><TrackHeader track={track}/><p className="text-xs text-cyan-300 mt-3">{track.published?'Published':'Draft'}</p>
+  return <article data-testid="admin-learning-track" className="rounded-2xl p-6 bg-gray-900 border border-gray-800"><TrackHeader track={track}/><p className="text-xs text-cyan-300 mt-3">{track.archived?'Archived':track.published?'Published':'Draft'}</p>
     <div className="space-y-4 mt-4">{track.modules.map(m=><div key={m.id} className="bg-gray-800/40 rounded-xl p-4"><h4 className="font-semibold">{m.title}</h4><ul>{m.lessons.map(l=><li key={l.id}><button className="text-cyan-300 underline text-sm" onClick={()=>inspect(l.id)}>{l.title}</button></li>)}</ul>{!track.published&&<AddLesson track={track} module={m} reload={reload}/>}</div>)}</div>
     {preview&&<div className="mt-4 p-4 rounded-xl bg-gray-800"><h4 className="font-semibold">{preview.title}</h4><p className="whitespace-pre-wrap break-words text-sm">{preview.body}</p><button onClick={()=>setPreview(null)} className="text-cyan-300">Close preview</button></div>}
-    {!track.published&&<><AddModule track={track} reload={reload}/><button disabled={busy||track.modules.length===0||track.modules.some(m=>m.lessons.length===0)} onClick={publish} className="mt-4 px-4 py-2 rounded-lg bg-emerald-700 disabled:opacity-50">Publish Track</button><p className="text-xs text-gray-400 mt-1">Published content is immutable in this version.</p></>}
+    {track.published&&<div className="mt-4"><button onClick={toggleArchive} disabled={busy} className="px-4 py-2 bg-gray-700 rounded-lg">{track.archived?'Restore Catalog Listing':'Archive Catalog Listing'}</button><p className="text-xs text-gray-400 mt-1">Archiving prevents new enrollments; existing students keep their lessons.</p></div>}
+    {!track.published&&<><EditDraft track={track} reload={reload}/><AddModule track={track} reload={reload}/><button disabled={busy||track.modules.length===0||track.modules.some(m=>m.lessons.length===0)} onClick={publish} className="mt-4 px-4 py-2 rounded-lg bg-emerald-700 disabled:opacity-50">Publish Track</button><p className="text-xs text-gray-400 mt-1">Published content is immutable in this version.</p></>}
     {error&&<p role="alert" className="text-rose-300 mt-3">{error}</p>}
   </article>;
 }

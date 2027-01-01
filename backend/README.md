@@ -1,6 +1,6 @@
-# CodeWINtage backend — Step 1
+# CodeWINtage backend
 
-A Java 25 / Spring Boot 3.5 Maven service alongside the existing React frontend. It includes PostgreSQL, JPA, validation, Spring Security, Actuator, Flyway database migrations and server-side user accounts. React now uses the backend session APIs. The business and learning portal modules are not yet connected, so this is still a development build.
+A Java 25 / Spring Boot 3.5 Maven service alongside the existing React frontend. It includes PostgreSQL, JPA, validation, Spring Security, Actuator, Flyway database migrations and server-side user accounts. React now uses the backend session APIs. The Pro and Nano portals now use real backend workflows. A production-like AWS staging deployment is still required before customer launch.
 
 ## Run locally
 
@@ -124,7 +124,7 @@ The Nano branch replaces demo academy tracks with real database-backed content. 
 - GET /api/nano/learning/tracks: student's own enrolled tracks.
 - GET /api/nano/learning/lessons/{id}: only a student enrolled in the lesson's published track can read its body.
 
-Real persisted lesson completion and progress are now implemented; quizzes and server-graded assessment attempts are implemented; verifiable certificates are implemented; curated resources and optional internships remain. No paid-course transactions in this release.
+Real persisted lesson completion and progress are now implemented; quizzes and server-graded assessment attempts are implemented; verifiable certificates are implemented; curated resources, content lifecycle and internal opportunities are also implemented. No paid-course transactions in this release.
 
 ## Nano lesson progress
 
@@ -156,6 +156,16 @@ Students qualify only after completing every lesson and passing every published 
 - GET /api/admin/learning/certificates and POST /api/admin/learning/certificates/{id}/revoke (reason required).
 
 The public verification route /verify/{code} supports print/save as PDF. Revoked certificates remain verifiable as revoked; they cannot be printed as valid or automatically reissued.
+
+## Nano resource vault and opportunity management
+
+- Admin can update track metadata while draft, archive/restore published catalog listings (existing enrollments remain accessible), and create/publish/unpublish HTTPS resource links.
+- GET /api/nano/learning/resources returns published global resources or links for a student's enrolled tracks. External links are not fetched by the backend.
+- POST /api/admin/learning/tracks/{id}/update (TrackInput) and /archive ({archived}) manage track lifecycle.
+- Admin resource endpoints: GET/POST /api/admin/learning/resources; POST /{id}/visibility with published boolean.
+- Admin opportunity endpoints: GET/POST /api/admin/learning/opportunities; POST /{id}/open with open boolean; GET /api/admin/learning/applications; POST /applications/{id}/review with status and feedback.
+- Student opportunity endpoints: GET /api/nano/learning/opportunities; POST /opportunities/{id}/apply with a statement; GET /api/nano/learning/applications.
+- Opportunities are internal/approved listings administered in CodeWINtage, not real external applications or placement guarantees. Applications are unique per student/opportunity and controlled by review transitions. No resume upload or external email is sent.
 
 ## Production gates
 

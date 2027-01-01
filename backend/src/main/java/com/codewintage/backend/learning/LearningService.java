@@ -18,21 +18,21 @@ public class LearningService {
     public LearningService(JdbcTemplate jdbc,AccountService accounts){this.jdbc=jdbc;this.accounts=accounts;}
     public record LessonOutline(UUID id,String title,int position){}
     public record ModuleOutline(UUID id,String title,String description,int position,List<LessonOutline> lessons){}
-    public record Track(UUID id,String title,String description,String category,Level level,boolean published,Instant createdAt,List<ModuleOutline> modules){}
+    public record Track(UUID id,String title,String description,String category,Level level,boolean published,boolean archived,Instant createdAt,List<ModuleOutline> modules){}
     public record Lesson(UUID id,String title,String body,int position){}
-    private record Row(UUID id,String title,String description,String category,Level level,boolean published,Instant createdAt){}
+    private record Row(UUID id,String title,String description,String category,Level level,boolean published,boolean archived,Instant createdAt){}
     private Row row(java.sql.ResultSet r,int n)throws java.sql.SQLException{
-        return new Row(r.getObject("id",UUID.class),r.getString("title"),r.getString("description"),r.getString("category"),Level.valueOf(r.getString("level")),r.getBoolean("published"),r.getObject("created_at",OffsetDateTime.class).toInstant());
+        return new Row(r.getObject("id",UUID.class),r.getString("title"),r.getString("description"),r.getString("category"),Level.valueOf(r.getString("level")),r.getBoolean("published"),r.getBoolean("archived"),r.getObject("created_at",OffsetDateTime.class).toInstant());
     }
     private Track view(Row r){
         var modules=jdbc.query("select id,title,description,position from learning_modules where track_id=? order by position",
             (m,n)->new ModuleOutline(m.getObject("id",UUID.class),m.getString("title"),m.getString("description"),m.getInt("position"),
                 jdbc.query("select id,title,position from learning_lessons where module_id=? order by position",
                     (l,k)->new LessonOutline(l.getObject("id",UUID.class),l.getString("title"),l.getInt("position")),m.getObject("id",UUID.class))),r.id());
-        return new Track(r.id(),r.title(),r.description(),r.category(),r.level(),r.published(),r.createdAt(),modules);
+        return new Track(r.id(),r.title(),r.description(),r.category(),r.level(),r.published(),r.archived(),r.createdAt(),modules);
     }
     private Row find(UUID id,boolean publishedOnly,boolean lock){
-        var rows=jdbc.query("select * from learning_tracks where id=?"+(publishedOnly?" and published=true":"")+(lock?" for update":""),this::row,id);
+        var rows=jdbc.query("select * from learning_tracks where id=?"+(publishedOnly?" and published=true and archived=false":"")+(lock?" for update":""),this::row,id);
         if(rows.isEmpty())throw new ResponseStatusException(HttpStatus.NOT_FOUND);return rows.getFirst();
     }
     private Row draft(UUID id){
@@ -40,7 +40,7 @@ public class LearningService {
     }
     public Page<Track> list(boolean publicOnly,int p,int s){
         var page=PageRequest.of(Math.max(0,p),Math.max(1,Math.min(50,s)));
-        String where=publicOnly?" where published=true":"";
+        String where=publicOnly?" where published=true and archived=false":"";
         var rows=jdbc.query("select * from learning_tracks"+where+" order by created_at desc,id desc limit ? offset ?",this::row,page.getPageSize(),page.getOffset());
         long total=jdbc.queryForObject("select count(*) from learning_tracks"+where,Long.class);
         return new PageImpl<>(rows.stream().map(this::view).toList(),page,total);
@@ -49,6 +49,19 @@ public class LearningService {
     @Transactional
     public Track create(String title,String description,String category,Level level){
         UUID id=UUID.randomUUID();jdbc.update("insert into learning_tracks(id,title,description,category,level) values (?,?,?,?,?)",id,title.strip(),description.strip(),category.strip(),level.name());
+        return view(find(id,false,false));
+    }
+    @Transactional
+    public Track updateDraft(UUID id,String title,String description,String category,Level level){
+        draft(id);
+        jdbc.update("update learning_tracks set title=?,description=?,category=?,level=? where id=?",title.strip(),description.strip(),category.strip(),level.name(),id);
+        return view(find(id,false,false));
+    }
+    @Transactional
+    public Track archive(UUID id,boolean archived){
+        var track=find(id,false,true);
+        if(!track.published())throw new ResponseStatusException(HttpStatus.CONFLICT,"Only published tracks can be archived");
+        jdbc.update("update learning_tracks set archived=? where id=?",archived,id);
         return view(find(id,false,false));
     }
     @Transactional

@@ -14,6 +14,7 @@ public class LearningController {
     private final LearningService learning;
     public LearningController(LearningService learning){this.learning=learning;}
     public record TrackInput(@NotBlank @Size(max=160) String title,@NotBlank @Size(max=2000) String description,@NotBlank @Size(max=80) String category,@NotNull Level level){}
+    public record ArchiveInput(@NotNull Boolean archived){}
     public record ModuleInput(@NotBlank @Size(max=160) String title,@Size(max=1000) String description){}
     public record LessonInput(@NotBlank @Size(max=160) String title,@NotBlank @Size(max=20000) String body){}
     @GetMapping("/academy/tracks")
@@ -24,6 +25,10 @@ public class LearningController {
     public Page<Track> admin(@RequestParam(defaultValue="0")int page,@RequestParam(defaultValue="10")int size){return learning.list(false,page,size);}
     @PostMapping("/admin/learning/tracks") @ResponseStatus(HttpStatus.CREATED)
     public Track create(@Valid @RequestBody TrackInput input){return learning.create(input.title(),input.description(),input.category(),input.level());}
+    @PostMapping("/admin/learning/tracks/{id}/update")
+    public Track update(@PathVariable UUID id,@Valid @RequestBody TrackInput input){return learning.updateDraft(id,input.title(),input.description(),input.category(),input.level());}
+    @PostMapping("/admin/learning/tracks/{id}/archive")
+    public Track archive(@PathVariable UUID id,@Valid @RequestBody ArchiveInput input){return learning.archive(id,input.archived());}
     @PostMapping("/admin/learning/tracks/{id}/modules") @ResponseStatus(HttpStatus.CREATED)
     public Track module(@PathVariable UUID id,@Valid @RequestBody ModuleInput input){return learning.addModule(id,input.title(),input.description());}
     @PostMapping("/admin/learning/tracks/{id}/modules/{moduleId}/lessons") @ResponseStatus(HttpStatus.CREATED)
