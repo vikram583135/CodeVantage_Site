@@ -1,0 +1,97 @@
+# CodeWINtage — Implementation Roadmap
+
+> Living implementation checklist and handover record. Last updated: 2027-01-01. Mark a chunk complete only after implementation and verification.
+
+## Product goal
+- **Pro:** software-service clients request and track projects, milestones, billing, deliverables and communication.
+- **Nano:** learners explore tracks, build projects, complete assessments and earn verifiable certificates.
+- **Admin:** manages accounts, project delivery, billing, support and education operations.
+
+Prioritize the working Pro portal before expanding the Nano learning platform.
+
+## Technical baseline and release state
+| Area | Decision |
+|---|---|
+| Repository | `vikram583135/CodeVantage_Site` |
+| Development branch | `feature/backend-foundation` |
+| Production/default branch | `master` — unchanged; do not merge until release gates pass |
+| Frontend | React 19, Vite, Tailwind CSS |
+| Backend | Java 25, Spring Boot 3.5, Maven |
+| Database | PostgreSQL 17, Flyway migrations, JPA schema validation |
+| Security | Server sessions, BCrypt, CSRF, HttpOnly/SameSite cookies, server-enforced roles |
+| Local integration | Vite proxies /api to Spring Boot on 8080 |
+| CI | Java 25 + PostgreSQL tests, React build, Chromium end-to-end tests |
+
+[Development branch](https://github.com/vikram583135/CodeVantage_Site/tree/feature/backend-foundation) · [Backend setup and APIs](../backend/README.md)
+
+## Completed and verified
+| Chunk | Implementation | CI evidence |
+|---|---|---|
+| 1. Backend foundation | Spring Boot, PostgreSQL Compose, health endpoint, secure initial config, Java 25 migration | [Passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53124756646) |
+| 2. Accounts/authentication | Persistent accounts; Nano/Pro/Admin roles; registration, BCrypt, login/logout, session rotation, admin bootstrap/listing | [Passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53125214621) |
+| 3. React integration | Real authenticated API flow, role-protected portals, admin account screen, no mock authentication | [Passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53126192501) |
+| 4. Pro project requests | Requirements, budget, deadline, admin review/decision/feedback, client isolation | [Passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53127192455) |
+| 5. Active projects/milestones | Accepted proposals converted uniquely; admin-managed milestones; calculated progress and client isolation | [Passed](https://github.com/vikram583135/CodeVantage_Site/actions/runs/53128045621) |
+
+Verified baseline: **11 backend integration tests and 2 real Chromium scenarios passed** at chunk 5. This development branch is not production-ready.
+
+## Chunk 6 — Pro invoices and payment tracking (IN PROGRESS)
+- [x] Add invoice/payment records linked to active projects and owners.
+- [x] Admin draft and explicit invoice issuance; clients see only their issued invoices.
+- [x] Manually record partial/full payments with amount, date, method and unique reference.
+- [x] Compute precise paid amount, balance and status (draft, issued, partial, paid, overdue).
+- [x] Reject duplicate references, overpayments, payments to drafts and cross-client access.
+- [x] Admin and client dashboards with payment history.
+- [ ] Verify PostgreSQL integration tests and Chromium workflow; record final CI evidence.
+
+Internal bookkeeping only: no live payment gateway, money transfer, automatic payment verification, refunds or statutory tax invoice. Select an approved provider and define requirements before adding live processing, signed webhooks, reconciliation or compliant invoices.
+
+## Chunk 7 — Contracts, file sharing and deliverables
+- [ ] Project-linked documents with ownership, type, revision and status metadata.
+- [ ] Admin publishes contracts/deliverables; client accesses only their own project files.
+- [ ] Private file storage, authorized downloads, validated file size/type, upload scanning and retention policy.
+- [ ] Client acknowledgement/feedback workflow; no claim of legally binding e-signature without separate requirements.
+- [ ] Test data isolation, invalid uploads, revisions and end-to-end delivery.
+
+## Chunk 8 — Messaging and notifications
+- [ ] Persistent project conversations between authorized client and staff/admin.
+- [ ] Paginated history, message timestamps, unread indicators and in-app notifications for project/billing/delivery events.
+- [ ] Safe rendering, server membership enforcement and abuse/rate limits.
+- [ ] Email notifications only after provider, preferences, consent and credential handling are agreed.
+- [ ] Test access isolation, delivery and notification read state.
+
+## Chunk 9 — Production hardening and release
+- [ ] Account verification/recovery; authentication throttling; audit trail; admin/team provisioning; security review.
+- [ ] HTTPS, secure cookies (COOKIE_SECURE=true), same-origin reverse proxy, production secrets, restricted database network.
+- [ ] Migration/rollback strategy, automated backups and demonstrated restoration.
+- [ ] Health/readiness checks, structured logging, monitoring and error handling.
+- [ ] Dependency/security scan, accessibility, mobile responsiveness, privacy and retention review, performance optimization.
+- [ ] Remove demo-only claims and unfinished buttons before customer use; ensure displays are truthful.
+- [ ] Staging end-to-end verification with synthetic data and deployment compatibility (Java 25, PostgreSQL 17, domain/TLS).
+- [ ] Review branch diff and latest CI, resolve conflicts, confirm readiness and merge only when approved for production. Verify deployment and rollback path.
+
+Pro definition of done: real registration → request → admin acceptance → project → milestone tracking → billing → contracts/deliverables → communications, with access control and production gates verified.
+
+## After Pro — Nano learning platform
+- [ ] Database-backed track/module/lesson catalogue, resource vault and student enrollment.
+- [ ] Progress, quizzes, assessments, grading and completion history.
+- [ ] Verifiable certificates and internship applications if retained in scope.
+- [ ] Admin content management, moderation and learning operations.
+- [ ] End-to-end student, admin and authorization tests. Optional paid courses require separate payment decisions.
+
+## Marketing and performance
+- [ ] Accurate service/portfolio copy, genuine reviews and client case studies.
+- [ ] Working downloads, consultation booking and lead capture.
+- [ ] SEO titles/descriptions, sitemap, accessibility, mobile and reduced-motion support.
+- [ ] Optimize heavy 3D/animation bundles and measure performance.
+- [ ] Agreed privacy/legal information and analytics consent.
+
+## Working agreement
+1. Work in the feature branch; keep master unchanged until release-ready.
+2. Define each chunk, add migrations/API rules, integrate frontend, and document.
+3. Verify database validation, permissions, and the actual browser workflow.
+4. Mark complete only when the latest implementation passes CI; record the run link, test counts and unresolved risks.
+5. Update this document after every chunk and list the next action.
+6. Do not expose secrets, turn on real payments, or deploy/merge prematurely.
+
+**Immediate next action:** finish verification of billing, then continue contracts, file sharing and deliverables.
