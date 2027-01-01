@@ -21,6 +21,12 @@ import ClientPortal from './components/ClientPortal';
 import AdminPortal from './components/AdminPortal';
 import { AuthProvider } from './context/AuthContext';
 
+class BackgroundBoundary extends React.Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
 const ScrollToTop = () => {
   const { pathname } = useLocation();
 
@@ -66,7 +72,9 @@ function App() {
       <div className="bg-black min-h-screen text-white relative overflow-hidden">
         {/* Global Background Animation */}
         <div className="fixed inset-0 z-0 pointer-events-none">
-          <FloatingSpheres count={20} />
+          <BackgroundBoundary>
+            {!window.matchMedia('(prefers-reduced-motion: reduce)').matches && <FloatingSpheres count={20} />}
+          </BackgroundBoundary>
         </div>
 
         <ScrollToTop />
