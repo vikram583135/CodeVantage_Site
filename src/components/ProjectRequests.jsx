@@ -103,8 +103,8 @@ export function ClientProjectRequests() {
   </div>;
 }
 
-function ReviewCard({ entry, reload }) {
-  const { request, owner } = entry;
+function ReviewCard({ entry, reload, onProjectStarted }) {
+  const { request, owner, projectId } = entry;
   const [notes, setNotes] = useState(request.reviewNotes || '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -119,7 +119,21 @@ function ReviewCard({ entry, reload }) {
     } catch (err) { setError(err.message); }
     finally { setBusy(false); }
   };
+  const startProject = async () => {
+    if (busy) return;
+    setBusy(true); setError('');
+    try {
+      await authMutation('/api/admin/project-requests/' + request.id + '/start-project');
+      onProjectStarted();
+      reload();
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  };
   return <RequestCard request={request} owner={owner}>
+    {request.status === 'ACCEPTED' && <div className="mt-4">
+      {projectId ? <p className="text-emerald-300 text-sm">Project started</p> : <button onClick={startProject} disabled={busy} className="px-4 py-2 bg-blue-600 rounded-lg">Start Project</button>}
+      {error && <p role="alert" className="text-rose-300">{error}</p>}
+    </div>}
     {['SUBMITTED', 'UNDER_REVIEW'].includes(request.status) && <div className="mt-4 border-t border-gray-800 pt-4 space-y-2">
       <label className="block"><span className="block text-sm text-gray-300 mb-1">Feedback visible to client</span><textarea rows={3} maxLength={1000} value={notes} onChange={event => setNotes(event.target.value)} className="w-full p-3 rounded-xl bg-gray-800 border border-gray-700" /></label>
       {error && <p role="alert" className="text-rose-300">{error}</p>}
@@ -133,10 +147,10 @@ function ReviewCard({ entry, reload }) {
   </RequestCard>;
 }
 
-export function AdminProjectRequests() {
+export function AdminProjectRequests({ onProjectStarted }) {
   const state = useRequests('/api/admin/project-requests');
   return <section className="mt-10">
     <div className="flex items-center justify-between mb-4"><h2 className="text-2xl font-bold">Client project requests</h2><button onClick={state.reload} className="text-sm text-cyan-300">Refresh</button></div>
-    <RequestResults state={state} render={entry => <ReviewCard key={entry.request.id} entry={entry} reload={state.reload} />} />
+    <RequestResults state={state} render={entry => <ReviewCard key={entry.request.id} entry={entry} reload={state.reload} onProjectStarted={onProjectStarted} />} />
   </section>;
 }
