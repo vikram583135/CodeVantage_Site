@@ -2,6 +2,8 @@ package com.codewintage.backend.document;
 import com.codewintage.backend.account.AccountService;
 import com.codewintage.backend.project.*;
 import java.io.IOException;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 import java.time.Instant;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -22,6 +24,7 @@ public class DocumentService {
     private final ActiveProjectRepository projects;
     private final AccountService accounts;
     private final JdbcTemplate jdbc;
+    @PersistenceContext private EntityManager entityManager;
     public DocumentService(DocumentSeriesRepository series,DocumentVersionRepository versions,ActiveProjectRepository projects,AccountService accounts,JdbcTemplate jdbc){
         this.series=series;this.versions=versions;this.projects=projects;this.accounts=accounts;this.jdbc=jdbc;
     }
@@ -88,6 +91,7 @@ public class DocumentService {
         checkOwner(initial,client);
         series.lockById(initial.getSeriesId()).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
         var v=versions.findFirstBySeriesIdOrderByRevisionDesc(initial.getSeriesId()).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
+        entityManager.refresh(v);
         if(!v.getId().equals(id)||v.getAcknowledgedAt()!=null)throw new ResponseStatusException(HttpStatus.CONFLICT,"Only the unacknowledged latest revision may be acknowledged");
         v.acknowledge(feedback);return version(versions.saveAndFlush(v));
     }
