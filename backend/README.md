@@ -58,6 +58,18 @@ Only a trusted server operator may create administrators. Set ADMIN_EMAIL and AD
 
 Mutation requests require a CSRF token. Accepted requests are proposals only, not invoices or signed contracts.
 
+## Active projects and milestones
+
+An accepted proposal does not automatically become a project. An administrator explicitly starts it when the engagement is ready; the unique request relationship prevents duplicates. Project progress is the percentage of milestones marked complete (zero until milestones exist).
+
+- POST /api/admin/project-requests/{id}/start-project: starts one project for an accepted request.
+- GET /api/admin/projects?page=0&size=20: list projects, their owners and milestones.
+- POST /api/admin/projects/{id}/milestones: title, optional description and targetDate.
+- POST /api/admin/projects/{id}/milestones/{milestoneId}/status: status (IN_PROGRESS or COMPLETED) and optional updateNotes. Valid transitions TODO → IN_PROGRESS → COMPLETED.
+- GET /api/pro/projects?page=0&size=20 and GET /api/pro/projects/{id}: client-owned projects and milestones. Other clients receive 404.
+
+This phase tracks progress; it does not authorize payments or establish a contract.
+
 ## Production gates
 
-The frontend uses real session authentication. For local development run npm ci and npm run dev from the repository root while the backend is running. Vite proxies /api to port 8080. In production, use a same-origin HTTPS reverse proxy. Student learning progress, milestones, contract delivery and payment modules are not implemented yet. Pro software request submission and admin review are implemented. Enable COOKIE_SECURE=true under HTTPS, configure reverse proxy, protect credentials, add rate limiting, account verification and password recovery, and complete security and deployment testing before merging for a production release.
+The frontend uses real session authentication. For local development run npm ci and npm run dev from the repository root while the backend is running. Vite proxies /api to port 8080. In production, use a same-origin HTTPS reverse proxy. Student learning progress, contract delivery and payment modules are not implemented yet. Pro software request submission, admin review, active projects and milestones are implemented. Enable COOKIE_SECURE=true under HTTPS, configure reverse proxy, protect credentials, add rate limiting, account verification and password recovery, and complete security and deployment testing before merging for a production release.
