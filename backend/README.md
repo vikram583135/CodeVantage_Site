@@ -48,6 +48,16 @@ Use at least 12 password characters and no more than 72 UTF-8 bytes. BCrypt hash
 
 Only a trusted server operator may create administrators. Set ADMIN_EMAIL and ADMIN_PASSWORD (strong, unique values in the deployment secret store) and temporarily activate the bootstrap-admin Spring profile. Restart once without that profile or admin secrets after creation. Existing regular accounts are never promoted. Do not share credentials or run this profile for normal startup.
 
+## Pro project request API
+
+- POST /api/pro/project-requests: title, description, optional budgetInr (integer INR), optional targetDate (ISO date). The account is taken from the authenticated session, never from the request body.
+- GET /api/pro/project-requests?page=0&size=20: list requests owned by the authenticated client.
+- GET /api/pro/project-requests/{id}: get an owned request; other clients receive 404.
+- GET /api/admin/project-requests?page=0&size=20: list client requests with their account profile for admin review.
+- POST /api/admin/project-requests/{id}/review: status (UNDER_REVIEW, ACCEPTED, DECLINED) and reviewNotes (visible to client). Valid transitions: SUBMITTED → UNDER_REVIEW → ACCEPTED or DECLINED. Decline requires a reason.
+
+Mutation requests require a CSRF token. Accepted requests are proposals only, not invoices or signed contracts.
+
 ## Production gates
 
-The frontend uses real session authentication. For local development run npm ci and npm run dev from the repository root while the backend is running. Vite proxies /api to port 8080. In production, use a same-origin HTTPS reverse proxy. Student learning progress and Pro project/payment modules are not implemented yet. Enable COOKIE_SECURE=true under HTTPS, configure reverse proxy, protect credentials, add rate limiting, account verification and password recovery, and complete security and deployment testing before merging for a production release.
+The frontend uses real session authentication. For local development run npm ci and npm run dev from the repository root while the backend is running. Vite proxies /api to port 8080. In production, use a same-origin HTTPS reverse proxy. Student learning progress, milestones, contract delivery and payment modules are not implemented yet. Pro software request submission and admin review are implemented. Enable COOKIE_SECURE=true under HTTPS, configure reverse proxy, protect credentials, add rate limiting, account verification and password recovery, and complete security and deployment testing before merging for a production release.
