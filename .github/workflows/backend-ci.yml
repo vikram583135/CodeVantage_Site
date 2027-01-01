@@ -1,0 +1,35 @@
+name: Backend CI
+on:
+  push:
+    branches: ["feature/backend-foundation", "master"]
+    paths: ["backend/**", ".github/workflows/backend-ci.yml"]
+  pull_request:
+    paths: ["backend/**", ".github/workflows/backend-ci.yml"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: codewintage
+          POSTGRES_USER: codewintage
+          POSTGRES_PASSWORD: ci-ephemeral-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U codewintage -d codewintage"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      DB_PASSWORD: ci-ephemeral-password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - run: mvn -B verify
+        working-directory: backend
