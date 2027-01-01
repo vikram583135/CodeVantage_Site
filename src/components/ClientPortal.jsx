@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import PortalGate from './PortalGate';
 import { ClientProjectRequests } from './ProjectRequests';
 import { ClientActiveProjects } from './ActiveProjects';
+import { ClientInvoices } from './Billing';
 
 function ClientHome() {
   const { user } = useAuth();
@@ -15,8 +16,9 @@ function ClientHome() {
     </div>
     <ClientProjectRequests />
     <ClientActiveProjects />
+    <ClientInvoices />
     <div className="grid md:grid-cols-2 gap-5">
-      {['Invoices & payments','Contracts & deliverables'].map(label => <article key={label} className="p-6 rounded-2xl border border-gray-800 bg-gray-900"><h2 className="text-lg font-bold">{label}</h2><p className="text-gray-400 mt-2">This feature is not yet connected to your account.</p></article>)}
+      {['Contracts & deliverables'].map(label => <article key={label} className="p-6 rounded-2xl border border-gray-800 bg-gray-900"><h2 className="text-lg font-bold">{label}</h2><p className="text-gray-400 mt-2">This feature is not yet connected to your account.</p></article>)}
     </div>
     <Link to="/contact" className="inline-block mt-8 px-6 py-3 rounded-xl bg-blue-600">Request a consultation</Link>
   </section>;
